@@ -2,6 +2,19 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 安全
+
+- 统一设置安全响应头：CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Opener-Policy`，HTTPS 下附加 HSTS
+- 登录增加失败限流：按「IP + 用户名」计数，默认 15 分钟内 10 次，可用 `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` 调整
+- 注册 IP 记录增加保留期（默认 90 天，`REGISTER_IP_RETAIN_DAYS`），启动时清理过期数据
+
+### 文档
+
+- SECURITY.md 补充防护清单与响应头白名单说明
+- 部署文档补齐限流与留存相关环境变量
+
 ## [0.1.0] - 2026-11-28
 
 首个公开版本。整理仓库结构、剥离私有数据，作为可部署的框架发布。

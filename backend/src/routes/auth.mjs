@@ -22,6 +22,77 @@ const REGISTER_WEEKLY_LIMIT = (() => {
 const asText = (v) => (typeof v === 'string' ? v : '')
 const normUsername = (v) => asText(v).trim()
 
+/* ── 登录失败限流 ──────────────────────────────────────────────
+   为什么需要：register 有 IP 周配额、密保找回有试错上限，唯独 login 原本敞着。
+   scrypt 只是把单次尝试变慢（约几十毫秒），挡不住分布式慢速撞库 ——
+   几百个 IP 每个每分钟试一次，一年下来足够撞开弱口令。
+   做法：按「IP + 用户名」计数，窗口内超过上限就 429。
+      · 键里带用户名：同一个 IP 撞很多不同账号也会被各自计数，不影响正常用户
+      · 计数在内存里，进程重启即清零 —— 服务端重启频率很低，够用且零依赖
+      · 成功登录就清掉该键，避免"输错几次后一直背着"
+   可用 LOGIN_MAX_ATTEMPTS / LOGIN_WINDOW_MINUTES 调整；设 0 关闭（仅建议内网用）。
+*/
+const LOGIN_MAX_ATTEMPTS = (() => {
+  const n = Number(process.env.LOGIN_MAX_ATTEMPTS ?? 10)
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 10
+})()
+const LOGIN_WINDOW_MS = (() => {
+  const n = Number(process.env.LOGIN_WINDOW_MINUTES ?? 15)
+  return (Number.isFinite(n) && n > 0 ? n : 15) * 60_000
+})()
+
+/** key = `${ip}|${username}` → { count, firstAt } */
+const loginFails = new Map()
+
+/** 清掉过期的计数；顺手防止 Map 被大量随机用户名撑爆 */
+function pruneLoginFails(now) {
+  if (loginFails.size < 500) return
+  for (const [k, v] of loginFails) {
+    if (now - v.firstAt > LOGIN_WINDOW_MS) loginFails.delete(k)
+  }
+  /* 极端情况（大量随机用户名在窗口内狂打）兜个底：
+     超过 20000 条就整体清空，宁可少限流一轮，也不让内存被吃掉 */
+  if (loginFails.size > 20_000) loginFails.clear()
+}
+
+function loginThrottleKey(ip, username) {
+  return `${ip}|${username.toLowerCase()}`
+}
+
+/** 超限则抛 429；否则返回剩余可用次数（仅用于测试断言） */
+function assertLoginAllowed(ip, username) {
+  if (LOGIN_MAX_ATTEMPTS === 0) return
+  const now = Date.now()
+  pruneLoginFails(now)
+  const key = loginThrottleKey(ip, username)
+  const rec = loginFails.get(key)
+  if (!rec) return
+  if (now - rec.firstAt > LOGIN_WINDOW_MS) {
+    loginFails.delete(key)
+    return
+  }
+  if (rec.count >= LOGIN_MAX_ATTEMPTS) {
+    const mins = Math.max(1, Math.ceil((rec.firstAt + LOGIN_WINDOW_MS - now) / 60_000))
+    throw new HttpError(429, 'LOGIN_TOO_MANY_ATTEMPTS', `登录失败次数过多，请 ${mins} 分钟后再试`)
+  }
+}
+
+function noteLoginFail(ip, username) {
+  if (LOGIN_MAX_ATTEMPTS === 0) return
+  const now = Date.now()
+  const key = loginThrottleKey(ip, username)
+  const rec = loginFails.get(key)
+  if (!rec || now - rec.firstAt > LOGIN_WINDOW_MS) {
+    loginFails.set(key, { count: 1, firstAt: now })
+  } else {
+    rec.count += 1
+  }
+}
+
+function clearLoginFails(ip, username) {
+  loginFails.delete(loginThrottleKey(ip, username))
+}
+
 export function health() {
   return { status: 200, body: { ok: true, service: 'mongolian-learning-backend', time: nowIso() } }
 }
@@ -171,19 +242,25 @@ function applySecurity(userId, sec) {
 }
 
 /** POST /api/auth/login */
-export function login({ body }) {
+export function login({ body, req }) {
   const username = normUsername(body.username)
   const password = asText(body.password)
+  const ip = clientIp(req)
+
+  /* 先判限流，再验密码 —— 否则超限之后还在替攻击者跑 scrypt，等于免费送算力 */
+  assertLoginAllowed(ip, username)
 
   /* 先记下"谁在尝试登录"：密码错了也要留下账号，否则暴力破解只剩一堆 401 */
   noteActor({ username })
   const row = db.prepare('SELECT * FROM users WHERE username = ?').get(username)
   // 用户不存在 / 密码错给同一个提示，别帮着枚举用户名
   if (!row || !verifyPassword(password, row.salt, row.password_hash)) {
+    noteLoginFail(ip, username)
     noteDetail({ result: 'bad_credentials' })
     throw new HttpError(401, 'BAD_CREDENTIALS', '用户名或密码不正确')
   }
 
+  clearLoginFails(ip, username)
   noteActor(row)
   noteDetail({ result: 'ok' })
   const session = createSession(row.id)

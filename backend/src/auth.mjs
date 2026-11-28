@@ -61,3 +61,23 @@ export function purgeExpiredSessions() {
   const res = db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(nowIso())
   return res.changes ?? 0
 }
+
+/**
+ * 注册 IP 的保留期。
+ *
+ * 这张表只为一件事存在：「同一个网络每周最多注册 3 个账号」。配额按周算，
+ * 留 90 天已经有十几周的余量，再久就是纯粹的个人信息囤积 ——
+ * 《个人信息保护法》要求的是「实现处理目的所必要的最短时间」，不是「反正存着也不占地方」。
+ * 删掉的只是过期的计额依据，不影响任何在有效期内的配额判断。
+ */
+export const REGISTER_IP_RETAIN_DAYS = Math.max(
+  7,
+  Number(process.env.REGISTER_IP_RETAIN_DAYS) || 90
+)
+
+/** 清掉超过保留期的注册 IP 记录（每次启动跑一次） */
+export function purgeOldRegisterIps() {
+  const cutoff = new Date(Date.now() - REGISTER_IP_RETAIN_DAYS * 86400_000).toISOString()
+  const res = db.prepare('DELETE FROM register_ips WHERE created_at < ?').run(cutoff)
+  return res.changes ?? 0
+}

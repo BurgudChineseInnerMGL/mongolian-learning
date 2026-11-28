@@ -17,7 +17,7 @@ import { bearerToken, HttpError, readJson, sendJson, sendNoContent, sendRaw } fr
 import { DB_PATH, ensureAdminExists, OWNER_USERNAME, seedCopySlots, seedGrammar, seedI18n } from './db.mjs'
 import { ocrSummary } from './routes/ocr.mjs'
 import { attachLiveServer } from './live.mjs'
-import { purgeExpiredSessions, userFromToken } from './auth.mjs'
+import { purgeExpiredSessions, purgeOldRegisterIps, userFromToken } from './auth.mjs'
 import { routes } from './routes/index.mjs'
 import { DIST_DIR, serveStatic } from './static.mjs'
 import { actionOf, auditSummary, logRequest, runWithAuditContext } from './audit.mjs'
@@ -68,6 +68,51 @@ function corsHeaders() {
   }
 }
 
+/**
+ * 安全响应头。默认值偏严，CSP 的白名单按这个站真实用到的东西列：
+ *   · 视频嵌入 → frame-src 放开 B 站 / 优酷 / 腾讯 / Vimeo / YouTube
+ *   · 头像和自定义背景是 data URL / blob → img-src 要含 data: blob:
+ *   · 录音回放走 blob: → media-src 同理
+ *   · Vue 的 :style 绑定和 --page-bg-image 是行内样式 → style-src 必须带 'unsafe-inline'
+ *   · 实时评论走同源 WebSocket → connect-src 带 ws: wss:（iOS 的 WKWebView 不认 'self' 覆盖 ws）
+ *
+ * 没上 'unsafe-eval'：构建产物里没有 eval，加了只会白送攻击面。
+ * HSTS 只在确实走 HTTPS 时才发 —— 在 localhost 的开发环境发它，浏览器会记住并强制跳转，
+ * 之后用 http 调试就再也进不去。代理部署时靠 x-forwarded-proto 判断。
+ */
+function securityHeaders(req) {
+  const h = {
+    'Content-Security-Policy': [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "media-src 'self' data: blob:",
+      "font-src 'self' data:",
+      "connect-src 'self' ws: wss:",
+      "frame-src 'self' https://player.bilibili.com https://player.youku.com https://v.qq.com https://player.vimeo.com https://www.youtube.com https://www.youtube-nocookie.com",
+      "worker-src 'self' blob:",
+      "manifest-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join('; '),
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+    /* 不能写 same-origin：OCR 面板要打开 ocr.onon.cn 的弹窗，
+       靠 window.opener.postMessage 把令牌取回来；same-origin 会切断 opener，功能直接废。
+       allow-popups 仍然把本站与外站 opener 隔开，只是放行"自己开出去的弹窗"。 */
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+  }
+  const proto = String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim()
+  const isHttps = Boolean(req.socket?.encrypted) || proto === 'https'
+  if (isHttps) h['Strict-Transport-Security'] = 'max-age=15552000; includeSubDomains'
+  return h
+}
+
 const handler = async (req, res) => {
   const started = Date.now()
 
@@ -103,6 +148,7 @@ const handler = async (req, res) => {
   }
 
   for (const [k, v] of Object.entries(corsHeaders())) res.setHeader(k, v)
+  for (const [k, v] of Object.entries(securityHeaders(req))) res.setHeader(k, v)
 
   try {
     if (req.method === 'OPTIONS') {
@@ -192,6 +238,8 @@ process.on('uncaughtException', (err) => {
 })
 
 const purged = purgeExpiredSessions()
+// 注册 IP 只为「每周配额」留痕，超过保留期（默认 90 天）就清掉
+const purgedIps = purgeOldRegisterIps()
 // 站长（公开词本审核人）：**只认一个用户名**，由 OWNER_USERNAME 指定，仓库不写默认值；
 // 其余 admin 一律降回普通用户 —— 见 db.mjs 的 ensureAdminExists()
 const owner = ensureAdminExists()
@@ -215,6 +263,7 @@ server.listen(PORT, HOST, () => {
   console.log(`  数据库 ${DB_PATH}`)
   if (i18nSeeded.inserted > 0) console.log(`  界面文案 ${i18nSeeded.inserted} 条已入库`)
   console.log(`  清理过期会话 ${purged} 条`)
+  if (purgedIps > 0) console.log(`  清理过期注册 IP ${purgedIps} 条`)
   console.log(
     `  站长          ${
       owner.owner

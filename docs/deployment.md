@@ -82,6 +82,11 @@ PORT=80 HOST=0.0.0.0 sh start.sh
 | `DIST_DIR` | `frontend/dist` | 前端产物位置，想放别处就设它 |
 | `AUDIT_RETAIN_MONTHS` | `6` | 审计日志留存月数，**只能 ≥ 6**（传更小的值会被抬回 6 并报错） |
 | `AUDIT_LOG_STATIC` | 空 | 设 `1` 时连静态资源（页面/图片/js）的访问也记进审计日志；默认只记 `/api/*` |
+| `REGISTER_WEEKLY_LIMIT` | `3` | 同一 IP 每周最多注册几个账号，`0` = 不限 |
+| `REGISTER_IP_RETAIN_DAYS` | `90` | 注册 IP 记录保留天数（只用于周配额判定），最低 `7` |
+| `LOGIN_MAX_ATTEMPTS` | `10` | 同一 IP + 用户名在窗口内允许的登录失败次数，超了返回 429，`0` = 关闭 |
+| `LOGIN_WINDOW_MINUTES` | `15` | 上面那个窗口的分钟数 |
+| `OWNER_USERNAME` | 空 | 唯一站长的用户名。**不填就没有站长**，后台进不去 |
 | `TRUST_PROXY` | 空 | 部署在 nginx / CDN 后面时设 `1`，审计日志的源 IP 才会取 `X-Forwarded-For` 的真实客户端地址 |
 
 ## 5. 数据与备份
