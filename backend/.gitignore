@@ -1,3 +1,6 @@
 node_modules
-data/
+# 只忽略后端运行时的数据目录，不要写成 data/ ——
+# 那样会把 src/data/ 里的种子源码一起吃掉
+/data/*
+!/data/.gitkeep
 *.log
