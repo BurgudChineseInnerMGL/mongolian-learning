@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/src/assets/favicon.ico" />
+    <!-- viewport-fit=cover：刘海屏下让内容铺到边缘，安全区由 env(safe-area-inset-*) 补；
+         interactive-widget：安卓键盘弹出时缩内容而不是遮住输入框 -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#0b1f26" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef6ec" media="(prefers-color-scheme: light)" />
+    <meta name="description" content="传统蒙古文背单词：词库、语法库、识图录入、三语界面。" />
+    <meta name="format-detection" content="telephone=no" />
+    <!-- 加到主屏后按应用打开（不显示 Safari 地址栏） -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="蒙古语学习" />
+    <title>蒙古语学习 · 背单词</title>
+    <!-- 静态备案兜底块的样式（见 body 末尾）。应用挂载后 body 会带上 app-ready，
+         这段隐藏；JS 没跑起来时它照常显示，所以备案信息任何时候都在页面上。 -->
+    <style>
+      #beian-static {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 4px 10px;
+        padding: 8px 12px;
+        font:
+          11px/1.6 system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Microsoft YaHei',
+          sans-serif;
+        color: #1d2b3a;
+        opacity: 0.6;
+      }
+      #beian-static a {
+        color: inherit;
+        text-decoration: none;
+      }
+      #beian-static a:hover {
+        text-decoration: underline;
+      }
+      #beian-static img {
+        vertical-align: -2px;
+        margin-right: 3px;
+        border: 0;
+      }
+      body.app-ready #beian-static {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- 备案信息（务必保留在页面最底部）。
+         备案平台的要求是「把备案编号 HTML 代码粘到网页源代码底部、图标放编号之前」，
+         核查时常用「查看网页源代码」直接搜备案号 —— 但这个站是 SPA，真正的页脚由
+         Vue 组件渲染，源码里搜不到。所以这里放一份静态的，保证源码可见；
+         应用挂载后（body.app-ready）由 AppFooter 接管显示，这段自动隐藏。
+
+         号码不写死：构建时由 Vite 用 %VITE_*% 替换（见 frontend/.env.example）。
+         仓库里只有占位符，真实号码属于站主实名信息，不进版本库。
+         部署前必须在 .env.local 里配好，否则这里会原样输出占位符 —— 一眼能看出来。 -->
+    <div id="beian-static">
+      <a target="_blank" href="https://beian.miit.gov.cn/" rel="noreferrer">%VITE_ICP_NO%</a>
+      <a
+        target="_blank"
+        rel="noreferrer"
+        href="https://beian.mps.gov.cn/#/query/webSearch?code=%VITE_GONGAN_CODE%"
+        ><img src="/beian-gongan.png" alt="公安备案" width="13" height="14" />%VITE_GONGAN_NO%</a
+      >
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

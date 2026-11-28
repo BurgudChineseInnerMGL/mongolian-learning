@@ -1,0 +1,459 @@
+﻿@import "tailwindcss";
+
+/* ── 网页字体：Noto Sans Mongolian（蒙文） ──────────────────────────
+   源文件在 src/assets/fonts/NotoSansMongolian-Regular.ttf（379KB，TrueType），
+   授权 SIL Open Font License 1.1，见同目录 OFL-NotoSansMongolian.txt。
+
+   覆盖蒙古文 U+1800–U+18AF 与拉丁字母，**不含中文字形** ——
+   中文按字形自动回退到系统字体，不会变成方块。
+
+   家族名保留 "Mongolian Baiti" 作为别名：全站大量 CSS 都按这个名字引用，
+   改名会牵一发而动全身；实际渲染的字形是 Noto Sans Mongolian。
+   想换字体只需替换这个文件，或改下面两处 @font-face 的 src。 */
+@font-face {
+  font-family: "Noto Sans Mongolian";
+  src: url("./assets/fonts/NotoSansMongolian-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 兼容别名：等价的同一份字形 */
+@font-face {
+  font-family: "Mongolian Baiti";
+  src: url("./assets/fonts/NotoSansMongolian-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap; /* 先用系统字体显示，字体到位后替换，不白屏 */
+}
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+}
+
+/* 全站字体：读 --font-ui。
+   默认值就是原来那一套（白体在前、中文回退雅黑）；
+   「设置 → 文字格式」选了汉字字体时，settings store 会把 --font-ui 内联写到 <html>，
+   皮肤（skins.css）也会各自声明 --font-ui —— 内联优先，所以用户选择 > 皮肤 > 默认。
+   注意：这里不能写死具体字体，否则用户选的字体永远被这条 !important 压住。 */
+*,
+*::before,
+*::after {
+  font-family: var(--font-ui, "Noto Sans Mongolian", "Mongolian Baiti", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif) !important;
+}
+
+/* ── 页面背景：彩虹包边纹样 ───────────────────────────────────────
+   上/下包边：奶白扇贝垂花 + 彩虹竖条带 + 细金线与暗红镶边
+   （用一段 SVG 平铺，上下各一道，下面那道竖直翻转 —— 是"包边"的语汇）。
+   中间主体不铺位图：默认纯色底，用户自定义背景走 --page-bg-image
+   （见 App.vue，来自账号设置里上传的图）。
+   配色：奶白/暖金（扇贝、云纹）× 深墨绿（草甸暗部）× 一点暗红（镶边）。 */
+body {
+  background-color: #ffffff; /* 纸墨风：暖白纸底 */
+  color: #3c3c3c;
+}
+
+/* 包边：细金线 + 暗红镶边 + 彩虹竖条带 + 奶白扇贝垂花（一屏 240×72 平铺） */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 72px;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: repeat-x;
+  background-size: 240px 72px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='72' viewBox='0 0 240 72'%3E%3Crect x='0' y='0' width='240' height='4' fill='%23c9a04a'/%3E%3Crect x='0' y='4' width='240' height='4' fill='%237a2b2b'/%3E%3Crect x='0' y='8' width='30' height='56' fill='%231f4fa8'/%3E%3Crect x='30' y='8' width='30' height='56' fill='%232f9fb5'/%3E%3Crect x='60' y='8' width='30' height='56' fill='%232e8b47'/%3E%3Crect x='90' y='8' width='30' height='56' fill='%23e8742a'/%3E%3Crect x='120' y='8' width='30' height='56' fill='%23b3242a'/%3E%3Crect x='150' y='8' width='30' height='56' fill='%23d6338c'/%3E%3Crect x='180' y='8' width='30' height='56' fill='%23f2c230'/%3E%3Crect x='210' y='8' width='30' height='56' fill='%237b3fa0'/%3E%3Cg fill='%23f2e7d5' stroke='%23c9a35c' stroke-width='2'%3E%3Cpath d='M0 8 A28 28 0 0 0 56 8 Z'/%3E%3Cpath d='M60 8 A28 28 0 0 0 116 8 Z'/%3E%3Cpath d='M120 8 A28 28 0 0 0 176 8 Z'/%3E%3Cpath d='M180 8 A28 28 0 0 0 236 8 Z'/%3E%3C/g%3E%3Crect x='0' y='64' width='240' height='4' fill='%237a2b2b'/%3E%3Crect x='0' y='68' width='240' height='4' fill='%23c9a04a'/%3E%3C/svg%3E");
+}
+
+/* 上下的彩虹包边纹样已按要求去掉 —— 这是画面上最后一块"背景"装饰。
+   要恢复：把下面这条 display: none 删掉即可（纹样本体还在上面，没删）。 */
+body::before,
+body::after {
+  display: none;
+}
+
+body::after {
+  bottom: 0;
+  transform: scaleY(-1); /* 下面那道竖直翻转，和参考一样是上下对称的包边 */
+}
+
+/* ── 词条的 变形 / 例句 / 词组 ───────────────────────────────────
+   单词本词条卡片 与 背单词答完题后的详情 共用这一套类。
+   蒙文段竖排、译文和来源横排 —— 显式声明，不靠继承。 */
+.detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 0.45rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid rgb(88 204 2 / 0.22);
+}
+.detail__label {
+  flex: none;
+  margin-top: 0.15rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  color: rgb(158 240 226 / 0.7);
+}
+.detail__line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0 0 0.35rem;
+  flex-wrap: wrap;
+}
+.detail__tag {
+  flex: none;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid rgb(88 204 2 / 0.3);
+  font-size: 0.64rem;
+  color: rgb(88 204 2 / 0.85);
+}
+.detail__mn {
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+  max-height: 8rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: #3c3c3c;
+}
+.detail__zh {
+  writing-mode: horizontal-tb;
+  max-height: none;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: rgb(200 240 235 / 0.85);
+}
+.detail__source {
+  font-size: 0.66rem;
+  color: rgb(170 215 210 / 0.5);
+}
+
+/* 例句里可点的单词：竖排下按 inline 方向（从上到下）依次排列，
+   所以字间距用 padding-bottom（物理下边 = 竖排的行进方向）。
+   注意竖排属性必须写在这里 —— 之前只在 .detail__mn 上，
+   而弹窗里只用了 --words 这个类，结果那里的蒙文是横的。 */
+.detail__mn--words {
+  display: inline-block;
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+  max-height: 8rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  vertical-align: top;
+  color: #3c3c3c;
+}
+.word-link {
+  display: inline-block;
+  padding: 0 0 0.3rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease, text-shadow 0.15s ease;
+}
+.word-link:hover {
+  color: #58cc02;
+  text-shadow: 0 0 10px rgb(110 245 225 / 0.8);
+}
+
+/* Aero 毛玻璃：彩色 mesh 背景（毛玻璃后面必须有东西可模糊，纯白底是看不出来的） */
+body {
+  background-color: #eaf1fb;
+  background-image:
+    radial-gradient(58rem 40rem at 10% 6%, rgb(88 204 2 / 0.22), transparent 60%),
+    radial-gradient(52rem 38rem at 90% 10%, rgb(28 176 246 / 0.28), transparent 62%),
+    radial-gradient(48rem 34rem at 72% 94%, rgb(206 130 255 / 0.22), transparent 60%),
+    radial-gradient(42rem 30rem at 16% 88%, rgb(255 200 0 / 0.20), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* ══ 蒙古文大小（--mn-scale，随账号云同步）═══════════════════════
+   缩放规则已经统一搬到 styles/mongolian.css（含"嵌套只缩放一次"那条）——
+   之前这里和 MainView 的 scoped 样式各写一份，同一个 .mn-run 会被
+   1.3 × 1.3 叠乘成 1.69，词条标题在列表里和弹窗里一大一小。
+   这里只保留变量的兜底默认值。 */
+:root {
+  --mn-scale: 1.3;
+  /* Aero 毛玻璃不透明度（0.35–1，随账号云同步）。
+     所有玻璃的 rgba 都写成 calc(var(--aero-alpha) * k)，改这一个值就改整站通透度。 */
+  --aero-alpha: 0.9;
+  /* 自定义页面背景图（由 App.vue 按 user.background 写入；none = 用默认渐变底） */
+  --page-bg-image: none;
+}
+
+/* ══════════ Aero 精修（v2）══════════════════════════════════════
+   两个问题：
+   1) 弹窗遮罩是深灰 rgb(60 60 60 / .45) —— 玻璃压在深灰上就变成一坨脏灰 ✗。
+      Aero 的做法是"毛玻璃遮罩"：浅白 + 模糊，后面的彩色 mesh 透上来才通透。
+   2) 面板玻璃太平太白、没有层次 —— 用"渐变 + 更强饱和 + 亮边 + 软阴影"做出质感。 */
+.wb-mask,
+.study-mask,
+[class$="-mask"] {
+  background: rgb(244 248 253 / 0.55) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+}
+/* 遮罩里的窗口：白得干净一点，别跟着遮罩一起灰 */
+.wb-modal,
+.study-modal {
+  background: rgb(255 255 255 / 0.86) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.9);
+  backdrop-filter: blur(28px) saturate(1.9);
+  border: 1px solid rgb(255 255 255 / 0.9) !important;
+  box-shadow:
+    0 24px 60px rgb(24 45 78 / 0.18),
+    0 2px 6px rgb(24 45 78 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 1) !important;
+}
+
+/* 主面板玻璃：上白下透的渐变，比纯色更像玻璃 */
+.panel {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.62)) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(2);
+  backdrop-filter: blur(28px) saturate(2);
+  border: 1px solid rgb(255 255 255 / 0.9) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    0 18px 44px rgb(24 45 78 / 0.13),
+    inset 0 1px 0 rgb(255 255 255 / 0.95) !important;
+}
+/* 卡片再亮一档，形成层次 */
+.entry,
+.card,
+[class*="set-card"] {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.76)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgb(255 255 255 / 0.95) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 8px 22px rgb(24 45 78 / 0.10),
+    inset 0 1px 0 rgb(255 255 255 / 1) !important;
+}
+
+/* ══════════ Aero 精修（v3）：解决优先级 ═════════════════════════
+   诊断实测：v2 写完后 .panel 仍是 rgba(255,255,255,0.52) + blur(22px) + 无渐变 ——
+   说明 v2 没赢。原因是 v1 玻璃写在 MainView.vue 的 <style scoped> 里，
+   编译成 `.panel[data-v-xxx]`（两个类级），而 v2 在全局表里只写 `.panel`（一个类级）——
+   两边都带 !important 时，**优先级高的赢**，所以 scoped 那版一直压着全局版。
+
+   修法：把类名重复三次（.panel.panel.panel = 三个类级），稳定压过任何 scoped 规则。
+   啰嗦，但这是不删旧规则、不动组件文件时最可靠的写法。 */
+.panel.panel.panel {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.66)) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(2) !important;
+  backdrop-filter: blur(28px) saturate(2) !important;
+  border: 1px solid rgb(255 255 255 / 0.9) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    0 18px 44px rgb(24 45 78 / 0.13),
+    inset 0 1px 0 rgb(255 255 255 / 0.95) !important;
+}
+.entry.entry.entry,
+.card.card.card,
+.set-card.set-card.set-card {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.78)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.7) !important;
+  backdrop-filter: blur(18px) saturate(1.7) !important;
+  border: 1px solid rgb(255 255 255 / 0.95) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 8px 22px rgb(24 45 78 / 0.10),
+    inset 0 1px 0 rgb(255 255 255 / 1) !important;
+}
+/* 弹窗遮罩：深灰 → 浅白毛玻璃（这是"玻璃发灰"的根源） */
+.wb-mask.wb-mask.wb-mask,
+.study-mask.study-mask.study-mask,
+[class$="-mask"][class$="-mask"][class$="-mask"] {
+  background: rgb(244 248 253 / calc(var(--aero-alpha) * 0.61)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.6) !important;
+  backdrop-filter: blur(14px) saturate(1.6) !important;
+}
+.wb-modal.wb-modal.wb-modal,
+.study-modal.study-modal.study-modal,
+.crop.crop.crop {
+  background: rgb(255 255 255 / calc(var(--aero-alpha) * 0.98)) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.9) !important;
+  backdrop-filter: blur(28px) saturate(1.9) !important;
+  border: 1px solid rgb(255 255 255 / 0.9) !important;
+  box-shadow:
+    0 24px 60px rgb(24 45 78 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 1) !important;
+}
+/* 侧栏玻璃同步抬高 */
+.side-nav.side-nav.side-nav {
+  background: rgb(255 255 255 / 0.58) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.8) !important;
+  backdrop-filter: blur(26px) saturate(1.8) !important;
+}
+
+/* ══════════ 全屏 Aero 修复 ═════════════════════════════════════
+   截图实测：全屏后整屏是一片灰 ✗。
+   根源是浏览器 **::backdrop 的默认背景不透明** —— 它盖住了页面上的彩色 mesh，
+   玻璃后面没有颜色可糊，自然就糊成灰。给 ::backdrop 铺同一套 mesh 即可。 */
+:fullscreen::backdrop,
+::backdrop {
+  background-color: #eaf1fb;
+  background-image:
+    var(--page-bg-image, none),
+    radial-gradient(58rem 40rem at 10% 6%, rgb(88 204 2 / 0.22), transparent 60%),
+    radial-gradient(52rem 38rem at 90% 10%, rgb(28 176 246 / 0.28), transparent 62%),
+    radial-gradient(48rem 34rem at 72% 94%, rgb(206 130 255 / 0.22), transparent 60%),
+    radial-gradient(42rem 30rem at 16% 88%, rgb(255 200 0 / 0.20), transparent 60%);
+  background-size: cover, auto, auto, auto, auto;
+  background-position: center, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+/* 全屏的那个元素自己也要铺底，否则它是透明/灰的 */
+:fullscreen {
+  background-color: #eaf1fb !important;
+  background-image:
+    var(--page-bg-image, none),
+    radial-gradient(58rem 40rem at 10% 6%, rgb(88 204 2 / 0.22), transparent 60%),
+    radial-gradient(52rem 38rem at 90% 10%, rgb(28 176 246 / 0.28), transparent 62%),
+    radial-gradient(48rem 34rem at 72% 94%, rgb(206 130 255 / 0.22), transparent 60%),
+    radial-gradient(42rem 30rem at 16% 88%, rgb(255 200 0 / 0.20), transparent 60%),
+    linear-gradient(180deg, #eef4fc, #e6eefb) !important;
+  background-size: cover, auto, auto, auto, auto, auto;
+  background-position: center, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: no-repeat;
+  background-attachment: fixed !important;
+}
+/* 全屏时把面板玻璃调得更实一点，避免整屏都在糊 */
+:fullscreen .panel.panel.panel {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / calc(var(--aero-alpha) + 0.02)),
+    rgb(255 255 255 / calc(var(--aero-alpha) * 0.89))
+  ) !important;
+}
+
+/* ══════════ 词本标题不该竖排 ═══════════════════════════════════
+   和导航标签同一类遗留（"蒙文竖排"那轮波及了中文）：书的标题竖着很难读。 */
+.book__name,
+.book__main,
+.book__title,
+[class*="book"] [class*="name"],
+[class*="book"] [class*="title"] {
+  writing-mode: horizontal-tb !important;
+}
+
+/* ══════════ 词库右侧本子内容"填满面板" ═════════════════════════
+   前两次失败原因：
+   ① 改 `.panel` 全局（波及所有面板，外观被搞坏）→ 回滚；
+   ② 用 `min-height: 60vh`（=554px）但框内容本来就有 640px → 比内容还小，等于没设。
+   这次：用 :has() **只匹配含 .lib 的那个面板**，做成纵向 flex 让内容自然填满 ——
+   面板本身是 .track 的拉伸子项（高度确定），所以 flex:1 能真正生效，不需要魔法数字。 */
+.panel:has(> .lib) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.panel:has(> .lib) > .lib {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.lib.lib.lib {
+  align-items: stretch !important;
+  min-height: 0;
+}
+.lib__entries.lib__entries.lib__entries {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: none !important;
+}
+/* 列表本体可滚，滚动条留在框内 */
+.lib__entries > ul,
+.lib__entries > [class*="list"],
+.lib__list.lib__list.lib__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* ══════════ 配色 v2：向"多邻国感"收敛 ══════════════════════════
+   问题（看截图）：body 那层绿/蓝/紫/黄四色 mesh 又脏又花 —— 左下偏黄、右上偏蓝、
+   中间发绿，像没调匀 ✗；而面板几乎纯白 ✗，两者打架，整屏显得灰扑扑。
+
+   多邻国的做法是：**干净近白底 + 少量高饱和点缀 + 清晰描边**。
+   所以这版：背景只留两团极淡的蓝绿、面板给清晰浅灰边 + 平bottom投影、文字加深。 */
+/* 第一层是自定义背景（有就盖住下面的渐变底，没有就等于没有这一层）
+   —— 注意：自定义照片现在由 App.vue 的 .page-bg 那层铺（可单独虚化），
+   body 上不再重复铺一遍，否则虚化层下面还藏着一张清晰的，边缘会露出来。
+   全屏（::backdrop）里没有那层 DOM，所以依旧用 --page-bg-image。 */
+html body {
+  background-color: #f6f9fc;
+  background-image:
+    radial-gradient(64rem 40rem at 4% -6%, rgb(28 176 246 / 0.10), transparent 62%),
+    radial-gradient(56rem 36rem at 98% 4%, rgb(88 204 2 / 0.10), transparent 64%),
+    radial-gradient(48rem 30rem at 88% 104%, rgb(206 130 255 / 0.07), transparent 62%);
+  background-size: cover, auto, auto;
+  background-position: center, 0 0, 0 0;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* 面板：白玻璃 + 清晰浅灰描边 + 轻投影（比原来那版"糊白"更有形） */
+.panel.panel.panel {
+  background: rgb(255 255 255 / var(--aero-alpha)) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.35) !important;
+  backdrop-filter: blur(20px) saturate(1.35) !important;
+  border: 2px solid #e8eef5 !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 8px 26px rgb(31 58 95 / 0.07),
+    0 2px 0 rgb(232 238 245 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 1) !important;
+}
+/* 卡片比面板再亮一点，形成层次 */
+.entry.entry.entry,
+.card.card.card,
+.set-card.set-card.set-card {
+  /* 卡片比面板再实一档（+0.08），低透明度下也保得住可读性 */
+  background: rgb(255 255 255 / calc(var(--aero-alpha) + 0.08)) !important;
+  border: 2px solid #eef2f7 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 3px 10px rgb(31 58 95 / 0.06) !important;
+}
+/* 侧栏：白玻璃 + 右侧清晰分界 */
+.side-nav.side-nav.side-nav {
+  background: rgb(255 255 255 / calc(var(--aero-alpha) * 0.96)) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+  backdrop-filter: blur(22px) saturate(1.4) !important;
+  border-right: 2px solid #e8eef5 !important;
+}
+/* 当前页：绿色底 + 左侧绿条，一眼看出在哪 */
+.side-nav__item.is-active {
+  background: #f0fbe4 !important;
+  border: 2px solid #b6ea86 !important;
+  color: #3f8f02 !important;
+}
+/* 文字对比度：正文加深，次要文字别用浅灰（原来"根本看不清"） */
+body {
+  color: #2b3a4a;
+}
+.panel__note,
+.row__hint,
+.set-card__note,
+.side-nav__en,
+.banner-tools__height {
+  color: #6b7a8c !important;
+}
+.panel__title {
+  color: #24313f !important;
+}
+/* 主按钮保持多邻国绿 */
+.panel__fs,
+.mini-btn--fav {
+  background: #58cc02 !important;
+  color: #ffffff !important;
+  border-color: #58cc02 !important;
+  box-shadow: 0 2px 0 #46a302 !important;
+}

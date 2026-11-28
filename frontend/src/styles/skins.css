@@ -1,0 +1,1006 @@
+/* ══════════════════════════════════════════════════════════════════
+   界面风格层（SKINS）
+   ----------------------------------------------------------------
+   五套风格：简约 minimal / Aero（现状，默认）/ Win11 / Win98 / WinXP。
+
+   设计取舍：
+     · **Aero 就是原来的样子，一行都没碰**。所有皮肤规则前面都挂着
+       `html[data-skin]:not([data-skin='aero'])`，选 aero 时这些规则整体不生效，
+       不存在"换个皮肤把原来好看的样式搞坏"的风险。
+     · 每套风格只声明一组令牌（--sk-*），结构规则共用一份。想改某套的观感，
+       只动它那一块令牌即可，不用在几十个选择器里翻。
+     · 圆角 / 边框 / 阴影 / 毛玻璃全部走令牌 —— Win98 要方角硬边、Aero 要软，
+       两者用同一套 DOM，只能靠这些值区分。
+
+   为什么要 `!important`、为什么选择器这么长：
+     组件 <style scoped> 编译成 `.panel[data-v-x]`，且 readability.css 里已经有
+     `.panel.panel.panel { ... !important }`。本层要作为"最后一层"稳定压过它们，
+     所以用 `html[data-skin]:not([data-skin='aero']) .panel.panel.panel`
+     （元素+两属性+三类 ≈ 优先级 0,5,1），比现有最高的一条还高。
+     `--read-*` 那几个变量是 JS 写在 documentElement 的**内联样式**上的，
+     内联永远赢，所以令牌里给它们加了 `!important`（自定义属性同样参与级联）。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 令牌默认值：只在非 Aero 皮肤下被消费，作为"某个皮肤漏写某项"时的兜底。
+   值取中性的浅色卡片风，漏写也不会出现黑块或透明洞。 */
+:root {
+  --sk-page-bg: #f7f8fa;
+  --sk-page-image: none;
+
+  --sk-panel-bg: #ffffff;
+  --sk-panel-border: 1px solid #e6e8ec;
+  --sk-panel-border-color: #e6e8ec;
+  --sk-panel-radius: 10px;
+  --sk-panel-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  --sk-panel-blur: none;
+  --sk-clip: none;
+  --sk-panel-pad: 2rem 2.25rem;
+
+  --sk-card-bg: #ffffff;
+  --sk-card-border: 1px solid #ebedf0;
+  --sk-card-border-color: #ebedf0;
+  --sk-card-radius: 6px;
+  --sk-card-shadow: none;
+
+  --sk-nav-bg: #ffffff;
+  --sk-nav-border: 1px solid #e6e8ec;
+  --sk-nav-blur: none;
+  --sk-nav-radius: 0;
+
+  --sk-btn-bg: #ffffff;
+  --sk-btn-fg: #27272a;
+  --sk-btn-border: 1px solid #dcdedf;
+  --sk-btn-border-color: #dcdedf;
+  --sk-btn-radius: 6px;
+  --sk-btn-shadow: none;
+  --sk-btn-hover: #f4f4f5;
+
+  --sk-primary-bg: #1f2937;
+  --sk-primary-fg: #ffffff;
+  --sk-primary-border: 1px solid #1f2937;
+
+  --sk-input-bg: #ffffff;
+  --sk-input-border: 1px solid #dcdedf;
+  --sk-input-border-color: #dcdedf;
+  --sk-input-radius: 6px;
+
+  --sk-titlebar-bg: transparent;
+  --sk-titlebar-fg: inherit;
+  --sk-titlebar-pad: 0;
+  --sk-titlebar-radius: 0;
+  --sk-titlebar-weight: inherit;
+  --sk-titlebar-tracking: inherit;
+  --sk-titlebar-shadow: none;
+
+  --sk-item-radius: 6px;
+  --sk-item-active-bg: #f1f5f9;
+  --sk-item-active-fg: #1f2937;
+  --sk-item-active-border: #dbe4ed;
+
+  --sk-mn-bg: #fafafa;
+  --sk-mn-border: #d4d4d8;
+
+  --sk-badge-bg: #f4f4f5;
+  --sk-badge-fg: #3f3f46;
+  --sk-badge-border: #e4e4e7;
+
+  --sk-accent-rgb: 47 111 78;
+}
+
+/* 品牌绿（#58cc02）在组件里用得很多。那些地方已改成
+   `var(--brand-accent, #58cc02)`：Aero 下没有这个变量，回退原色；
+   其它皮肤在这里把它指到该皮肤的强调色，绿色就整体消失了。 */
+html[data-skin]:not([data-skin='aero']) {
+  --brand-accent: var(--read-accent);
+  --brand-accent-ink: var(--read-accent); /* 更深的"强调文字" */
+  --brand-accent-soft: rgb(var(--sk-accent-rgb) / 0.1); /* 选中项淡底 */
+  --brand-accent-line: rgb(var(--sk-accent-rgb) / 0.28); /* 淡描边 */
+  --brand-accent-lift: rgb(var(--sk-accent-rgb) / 0.35); /* 亮阴影 / 厚底边 */
+}
+
+/* 品牌绿（#58cc02）在组件里用得很多。那些地方已改成
+   `var(--brand-accent, #58cc02)`：Aero 下没有这个变量，回退原色；
+   其它皮肤在这里把它指到该皮肤的强调色，绿色就整体消失了。 */
+html[data-skin]:not([data-skin='aero']) {
+  --brand-accent: var(--read-accent);
+  --brand-accent-ink: var(--read-accent); /* 更深的"强调文字" */
+  --brand-accent-soft: rgb(var(--sk-accent-rgb) / 0.1); /* 选中项淡底 */
+  --brand-accent-line: rgb(var(--sk-accent-rgb) / 0.28); /* 淡描边 */
+  --brand-accent-lift: rgb(var(--sk-accent-rgb) / 0.35); /* 亮阴影 / 厚底边 */
+}
+
+/* ── 页面底 ────────────────────────────────────────────────────── */
+html[data-skin]:not([data-skin='aero']) body {
+  background-color: var(--sk-page-bg) !important;
+  background-image: var(--sk-page-image) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+/* 全屏：::backdrop 拿不到页面上的那层 DOM，得自己铺一遍 */
+html[data-skin]:not([data-skin='aero']) ::backdrop,
+html[data-skin]:not([data-skin='aero']) :fullscreen::backdrop {
+  background-color: var(--sk-page-bg) !important;
+  background-image: var(--sk-page-image) !important;
+  background-size: cover !important;
+}
+html[data-skin]:not([data-skin='aero']) :fullscreen {
+  background-color: var(--sk-page-bg) !important;
+  background-image: var(--sk-page-image) !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+/* ── 面板 ──────────────────────────────────────────────────────── */
+html[data-skin]:not([data-skin='aero']) .panel.panel.panel {
+  padding: var(--sk-panel-pad) !important;
+  background: var(--sk-panel-bg) !important;
+  border: var(--sk-panel-border) !important;
+  border-color: var(--sk-panel-border-color) !important;
+  border-radius: var(--sk-panel-radius) !important;
+  box-shadow: var(--sk-panel-shadow) !important;
+  -webkit-backdrop-filter: var(--sk-panel-blur) !important;
+  backdrop-filter: var(--sk-panel-blur) !important;
+  /* 原来那圈"切角"是 Aero 的标识；其它风格要正经的矩形窗口 */
+  clip-path: var(--sk-clip) !important;
+}
+html[data-skin]:not([data-skin='aero']) .panel:fullscreen {
+  padding: var(--sk-panel-pad) !important;
+  background: var(--sk-panel-bg) !important;
+}
+
+/* ── 卡片 / 词条 / 设置分组 ────────────────────────────────────── */
+html[data-skin]:not([data-skin='aero']) .card.card.card,
+html[data-skin]:not([data-skin='aero']) .entry.entry.entry,
+html[data-skin]:not([data-skin='aero']) .entries > .entry.entry,
+html[data-skin]:not([data-skin='aero']) .lib .entry.entry,
+html[data-skin]:not([data-skin='aero']) .entry--dict.entry--dict {
+  background: var(--sk-card-bg) !important;
+  border: var(--sk-card-border) !important;
+  border-color: var(--sk-card-border-color) !important;
+  border-radius: var(--sk-card-radius) !important;
+  box-shadow: var(--sk-card-shadow) !important;
+}
+/* 设置卡单独一档：Win98 的分组框是灰的、XP 是白的，和词条卡不完全一样 */
+html[data-skin]:not([data-skin='aero']) .set-card.set-card.set-card {
+  background: var(--sk-setcard-bg, var(--sk-card-bg)) !important;
+  border: var(--sk-setcard-border, var(--sk-card-border)) !important;
+  border-color: var(--sk-setcard-border-color, var(--sk-card-border-color)) !important;
+  border-radius: var(--sk-card-radius) !important;
+  box-shadow: var(--sk-setcard-shadow, var(--sk-card-shadow)) !important;
+}
+
+/* ── 侧栏 ──────────────────────────────────────────────────────── */
+html[data-skin]:not([data-skin='aero']) .side-nav.side-nav.side-nav {
+  background: var(--sk-nav-bg) !important;
+  border-right: var(--sk-nav-border) !important;
+  border-radius: var(--sk-nav-radius) !important;
+  -webkit-backdrop-filter: var(--sk-nav-blur) !important;
+  backdrop-filter: var(--sk-nav-blur) !important;
+}
+html[data-skin]:not([data-skin='aero']) .side-nav__item {
+  border-radius: var(--sk-item-radius) !important;
+  color: var(--read-fg) !important;
+}
+html[data-skin]:not([data-skin='aero']) .side-nav__item.side-nav__item.is-active {
+  background: var(--sk-item-active-bg) !important;
+  border: 1px solid var(--sk-item-active-border) !important;
+  color: var(--sk-item-active-fg) !important;
+}
+
+/* ── 弹窗 ──────────────────────────────────────────────────────── */
+html[data-skin]:not([data-skin='aero']) .wb-modal.wb-modal.wb-modal,
+html[data-skin]:not([data-skin='aero']) .study-modal.study-modal.study-modal,
+html[data-skin]:not([data-skin='aero']) .share-modal.share-modal.share-modal,
+html[data-skin]:not([data-skin='aero']) .code-dialog.code-dialog.code-dialog {
+  background: var(--sk-panel-bg) !important;
+  border: var(--sk-panel-border) !important;
+  border-color: var(--sk-panel-border-color) !important;
+  border-radius: var(--sk-panel-radius) !important;
+  box-shadow: var(--sk-panel-shadow) !important;
+  -webkit-backdrop-filter: var(--sk-panel-blur) !important;
+  backdrop-filter: var(--sk-panel-blur) !important;
+}
+html[data-skin]:not([data-skin='aero']) .wb-mask.wb-mask.wb-mask,
+html[data-skin]:not([data-skin='aero']) .study-mask.study-mask.study-mask,
+html[data-skin]:not([data-skin='aero']) [class$='-mask'][class$='-mask'][class$='-mask'] {
+  background: var(--sk-mask-bg) !important;
+  -webkit-backdrop-filter: var(--sk-mask-blur, none) !important;
+  backdrop-filter: var(--sk-mask-blur, none) !important;
+}
+
+/* ── 按钮 ──────────────────────────────────────────────────────── */
+html[data-skin]:not([data-skin='aero']) .mini-btn.mini-btn,
+html[data-skin]:not([data-skin='aero']) .panel__fs.panel__fs {
+  background: var(--sk-btn-bg) !important;
+  color: var(--sk-btn-fg) !important;
+  border: var(--sk-btn-border) !important;
+  border-color: var(--sk-btn-border-color) !important;
+  border-radius: var(--sk-btn-radius) !important;
+  box-shadow: var(--sk-btn-shadow) !important;
+  /* 原来那套"厚底边按下沉"是 Aero/多邻国的手感，其它风格各有自己的按法 */
+  transform: none !important;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease !important;
+}
+html[data-skin]:not([data-skin='aero']) .mini-btn.mini-btn:hover,
+html[data-skin]:not([data-skin='aero']) .panel__fs.panel__fs:hover {
+  background: var(--sk-btn-hover) !important;
+  transform: none !important;
+  box-shadow: var(--sk-btn-shadow) !important;
+}
+html[data-skin]:not([data-skin='aero']) .mini-btn.mini-btn--fav,
+html[data-skin]:not([data-skin='aero']) .panel__fs.panel__fs {
+  background: var(--sk-primary-bg) !important;
+  color: var(--sk-primary-fg) !important;
+  border: var(--sk-primary-border) !important;
+}
+html[data-skin]:not([data-skin='aero']) .mini-btn.mini-btn--fav:hover,
+html[data-skin]:not([data-skin='aero']) .panel__fs.panel__fs:hover {
+  filter: brightness(1.08);
+}
+/* 按下：Win98/XP 是"陷下去"，其它保持不动 */
+html[data-skin]:not([data-skin='aero']) .mini-btn.mini-btn:active,
+html[data-skin]:not([data-skin='aero']) .panel__fs.panel__fs:active {
+  box-shadow: var(--sk-btn-active-shadow, var(--sk-btn-shadow)) !important;
+  transform: var(--sk-btn-active-transform, none) !important;
+}
+
+/* 「文字格式」的预览块：硬边风格下是方角 + 该皮肤的内容面，
+   别在银灰窗口里留一块圆角纯白（像贴上去的纸片）。 */
+html[data-skin]:not([data-skin='aero']) .type-preview.type-preview {
+  background: var(--sk-card-bg) !important;
+  border: var(--sk-card-border) !important;
+  border-color: var(--sk-card-border-color) !important;
+  border-radius: var(--sk-card-radius) !important;
+  box-shadow: none !important;
+}
+html[data-skin]:not([data-skin='aero']) .type-preview__mn.type-preview__mn {
+  border-right-color: var(--sk-card-border-color) !important;
+}
+html[data-skin]:not([data-skin='aero']) .type-sub.type-sub {
+  border-bottom-color: var(--sk-card-border-color) !important;
+}
+
+/* 「文字格式」里的字体 / 字重胶囊：按该皮肤的按钮面来。
+   不接管的话，Win98 银灰窗口里会排出一行圆角白胶囊，很出戏。 */
+html[data-skin]:not([data-skin='aero']) .type-chip.type-chip {
+  background: var(--sk-btn-bg) !important;
+  color: var(--sk-btn-fg) !important;
+  border: var(--sk-btn-border) !important;
+  border-color: var(--sk-btn-border-color) !important;
+  border-radius: var(--sk-btn-radius) !important;
+  box-shadow: var(--sk-btn-shadow) !important;
+}
+html[data-skin]:not([data-skin='aero']) .type-chip.type-chip:hover {
+  background: var(--sk-btn-hover) !important;
+}
+html[data-skin]:not([data-skin='aero']) .type-chip.type-chip.is-active {
+  background: rgb(var(--sk-accent-rgb) / 0.14) !important;
+  border-color: var(--read-accent) !important;
+  color: var(--read-accent) !important;
+  box-shadow: none !important;
+}
+
+/* ── 输入框 / 搜索框 ──────────────────────────────────────────── */
+html[data-skin]:not([data-skin='aero']) .search-input.search-input,
+html[data-skin]:not([data-skin='aero']) .row__input.row__input {
+  background: var(--sk-input-bg) !important;
+  border: var(--sk-input-border) !important;
+  border-color: var(--sk-input-border-color) !important;
+  border-radius: var(--sk-input-radius) !important;
+  box-shadow: var(--sk-input-shadow, none) !important;
+  color: var(--read-fg) !important;
+}
+html[data-skin]:not([data-skin='aero']) .search-input:focus,
+html[data-skin]:not([data-skin='aero']) .row__input:focus {
+  outline: var(--sk-input-focus, 2px solid rgb(var(--sk-accent-rgb) / 0.45)) !important;
+  outline-offset: var(--sk-input-focus-offset, 1px) !important;
+}
+
+/* ── 面板标题栏：Win98 / XP 的"窗口"观感全靠这一层 ────────────── */
+html[data-skin]:not([data-skin='aero']) .panel__head.panel__head {
+  align-items: var(--sk-titlebar-align, baseline);
+  background: var(--sk-titlebar-bg) !important;
+  border-bottom: var(--sk-titlebar-border, 1px solid var(--read-line)) !important;
+  border-radius: var(--sk-titlebar-radius) !important;
+  padding: var(--sk-titlebar-pad) !important;
+  margin: var(--sk-titlebar-margin, 0 0 0 0) !important;
+  box-shadow: var(--sk-titlebar-shadow) !important;
+}
+html[data-skin]:not([data-skin='aero']) .panel__head.panel__head .panel__title {
+  color: var(--sk-titlebar-fg) !important;
+  font-weight: var(--sk-titlebar-weight) !important;
+  letter-spacing: var(--sk-titlebar-tracking) !important;
+  text-shadow: var(--sk-titlebar-text-shadow, none) !important;
+  font-size: var(--sk-titlebar-size, 1.6rem) !important;
+  margin: var(--sk-titlebar-title-margin, 0) !important;
+}
+html[data-skin]:not([data-skin='aero']) .panel__head.panel__head .panel__no,
+html[data-skin]:not([data-skin='aero']) .panel__head.panel__head .panel__en {
+  color: var(--sk-titlebar-dim, var(--read-fg-3)) !important;
+  letter-spacing: var(--sk-titlebar-tracking) !important;
+  font-size: var(--sk-titlebar-sub-size, 0.72rem) !important;
+}
+/* 标题栏里的按钮：Win98/XP 是右上角的小方块 */
+html[data-skin]:not([data-skin='aero']) .panel__head.panel__head .panel__fs {
+  padding: var(--sk-titlebar-btn-pad, 0.4rem 0.8rem) !important;
+  font-size: var(--sk-titlebar-btn-size, 0.7rem) !important;
+  letter-spacing: 0 !important;
+}
+
+/* ── 词条里的蒙文块 / 徽章：两处硬编码的暖色，跟着皮肤换 ───────── */
+html[data-skin]:not([data-skin='aero']) .mn-run.mn-run {
+  background: var(--sk-mn-bg) !important;
+  border-left: 2px solid var(--sk-mn-border) !important;
+}
+html[data-skin]:not([data-skin='aero']) .entry.entry .entry__badge {
+  background: var(--sk-badge-bg) !important;
+  color: var(--sk-badge-fg) !important;
+  border: 1px solid var(--sk-badge-border) !important;
+}
+/* 强调色是绿的几处边框（来源、返回、登出）跟着令牌走，免得红配绿 */
+html[data-skin]:not([data-skin='aero']) .entry.entry .entry__from,
+html[data-skin]:not([data-skin='aero']) .side-nav__back.side-nav__back,
+html[data-skin]:not([data-skin='aero']) .side-nav__logout.side-nav__logout {
+  color: var(--read-accent) !important;
+  border-color: rgb(var(--sk-accent-rgb) / 0.4) !important;
+}
+
+/* ── 残留在各处的 Aero 绿 ──────────────────────────────────────
+   项目里有一批写死的 #58cc02 / rgb(88 204 2 / …)：分隔线、标签底、
+   统计卡描边、"打开后台"链接。Aero 下这些是品牌色，换皮肤后就成了
+   "蓝窗口里冒出一圈绿边"，所以统一换成该皮肤的强调色。
+   用 --sk-accent-rgb 拼透明度和用 --read-accent 取实色，都在皮肤里定义。 */
+html[data-skin]:not([data-skin='aero']) .set-card__go,
+html[data-skin]:not([data-skin='aero']) .set-card__go:hover {
+  color: var(--read-accent) !important;
+}
+html[data-skin]:not([data-skin='aero']) .entry.entry .entry__tag,
+html[data-skin]:not([data-skin='aero']) .entry.entry .entry__line--fav {
+  background: rgb(var(--sk-accent-rgb) / 0.1) !important;
+  border-color: rgb(var(--sk-accent-rgb) / 0.32) !important;
+}
+html[data-skin]:not([data-skin='aero']) .detail {
+  border-left-color: rgb(var(--sk-accent-rgb) / 0.28) !important;
+}
+html[data-skin]:not([data-skin='aero']) .stat,
+html[data-skin]:not([data-skin='aero']) .line {
+  border-color: rgb(var(--sk-accent-rgb) / 0.22) !important;
+}
+html[data-skin]:not([data-skin='aero']) .word-link:hover {
+  color: var(--read-accent) !important;
+  text-shadow: none !important;
+}
+/* 学习页那三个数字卡：绿底 + 绿色发光字，在浅色皮肤上像是没调干净 */
+html[data-skin]:not([data-skin='aero']) .stat {
+  background: rgb(var(--sk-accent-rgb) / 0.07) !important;
+}
+html[data-skin]:not([data-skin='aero']) .stat__num {
+  color: var(--read-fg) !important;
+  text-shadow: none !important;
+}
+html[data-skin]:not([data-skin='aero']) .stat__key {
+  color: var(--read-fg-3) !important;
+}
+/* 查词范围/匹配的胶囊：原来选中是实心绿 + 厚底边，硬边风格下要方角 */
+html[data-skin]:not([data-skin='aero']) .scope-pill {
+  border-radius: var(--sk-item-radius) !important;
+  background: var(--sk-btn-bg) !important;
+  color: var(--sk-btn-fg) !important;
+  border: var(--sk-btn-border) !important;
+  border-color: var(--sk-btn-border-color) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html[data-skin]:not([data-skin='aero']) .scope-pill.is-on {
+  background: var(--read-accent) !important;
+  border-color: var(--read-accent) !important;
+  color: #ffffff !important;
+}
+
+/* 查词范围/匹配的胶囊：原来选中是实心绿 + 厚底边，硬边风格下要方角 */
+html[data-skin]:not([data-skin='aero']) .scope-pill {
+  border-radius: var(--sk-item-radius) !important;
+  background: var(--sk-btn-bg) !important;
+  color: var(--sk-btn-fg) !important;
+  border: var(--sk-btn-border) !important;
+  border-color: var(--sk-btn-border-color) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html[data-skin]:not([data-skin='aero']) .scope-pill.is-on {
+  background: var(--read-accent) !important;
+  border-color: var(--read-accent) !important;
+  color: #ffffff !important;
+}
+
+/* 可读性里的滑杆与选中态：原来整套是多邻国绿，换皮肤后跟强调色 */
+html[data-skin]:not([data-skin='aero']) .alpha-slider {
+  accent-color: var(--read-accent) !important;
+}
+html[data-skin]:not([data-skin='aero']) .read-preset.is-active,
+html[data-skin]:not([data-skin='aero']) .read-tint.is-active {
+  background: rgb(var(--sk-accent-rgb) / 0.1) !important;
+  border-color: var(--read-accent) !important;
+  box-shadow: none !important;
+  color: var(--read-accent) !important;
+}
+
+/* 查词范围/匹配的胶囊：原来选中是实心绿 + 厚底边，硬边风格下要方角 */
+html[data-skin]:not([data-skin='aero']) .scope-pill {
+  border-radius: var(--sk-item-radius) !important;
+  background: var(--sk-btn-bg) !important;
+  color: var(--sk-btn-fg) !important;
+  border: var(--sk-btn-border) !important;
+  border-color: var(--sk-btn-border-color) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html[data-skin]:not([data-skin='aero']) .scope-pill.is-on {
+  background: var(--read-accent) !important;
+  border-color: var(--read-accent) !important;
+  color: #ffffff !important;
+}
+
+/* 查词范围/匹配的胶囊：原来选中是实心绿 + 厚底边，硬边风格下要方角 */
+html[data-skin]:not([data-skin='aero']) .scope-pill {
+  border-radius: var(--sk-item-radius) !important;
+  background: var(--sk-btn-bg) !important;
+  color: var(--sk-btn-fg) !important;
+  border: var(--sk-btn-border) !important;
+  border-color: var(--sk-btn-border-color) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html[data-skin]:not([data-skin='aero']) .scope-pill.is-on {
+  background: var(--read-accent) !important;
+  border-color: var(--read-accent) !important;
+  color: #ffffff !important;
+}
+
+/* 可读性里的滑杆与选中态：原来整套是多邻国绿，换皮肤后跟强调色 */
+html[data-skin]:not([data-skin='aero']) .alpha-slider {
+  accent-color: var(--read-accent) !important;
+}
+html[data-skin]:not([data-skin='aero']) .read-preset.is-active,
+html[data-skin]:not([data-skin='aero']) .read-tint.is-active {
+  background: rgb(var(--sk-accent-rgb) / 0.1) !important;
+  border-color: var(--read-accent) !important;
+  box-shadow: none !important;
+  color: var(--read-accent) !important;
+}
+
+/* 说明文字里的 code（接口名之类）也是绿的 */
+html[data-skin]:not([data-skin='aero']) .panel__note code,
+html[data-skin]:not([data-skin='aero']) .set-card__note code {
+  color: var(--read-accent) !important;
+}
+
+/* ── 字体：换"操作系统的味道"。蒙文必须留在栈里 ──────────────────
+   注意顺序：Tahoma / Segoe UI 都**没有蒙文和中文**，浏览器会按字符回退到
+   栈里后面的 Mongolian Baiti（蒙文）和雅黑（中文），所以拉丁字母变 Tahoma，
+   蒙文仍然是蒙古文白体，不会出现方块。
+
+   这里只声明 --font-ui，不再直接把 font-family 写在 * 上：
+   style.css 的 * 规则会读这个变量，所以"皮肤换拉丁字体"照旧生效；
+   而用户在「文字格式」里选了自己的字体时，store 会把这变量内联写到 <html>，
+   内联优先于这里的声明 —— 用户选择永远赢，不会被皮肤悄悄改回去。 */
+html[data-skin='win98'] {
+  --font-ui: Tahoma, "MS Sans Serif", "Mongolian Baiti", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+html[data-skin='winxp'] {
+  --font-ui: Tahoma, "Trebuchet MS", "Mongolian Baiti", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+html[data-skin='win11'] {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Mongolian Baiti", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+/* 蒙文块（含竖排的）用蒙文字体，别被皮肤的拉丁字体抢走。
+   字体本身读 --font-mn（「文字格式」里可换），这里只负责"别被皮肤改掉"。 */
+html[data-skin] .mn-run,
+html[data-skin] .detail__mn,
+html[data-skin] .detail__mn--words,
+html[data-skin] .entry__text,
+html[data-skin] .wcard__mn,
+html[data-skin] .sm__word,
+html[data-skin] .word-popup__word,
+html[data-skin] .note-blocks__mn,
+html[data-skin] .wb-note__mn,
+html[data-skin] .wb-item__text {
+  font-family: var(--font-mn, "Mongolian Baiti", "Microsoft YaHei", sans-serif) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ① 简约 MINIMAL —— 近白纸面、1px 细线、不投阴影、无毛玻璃
+   ════════════════════════════════════════════════════════════════ */
+html[data-skin='minimal'] {
+  --sk-page-bg: #f4f5f6;
+  --sk-page-image: radial-gradient(60rem 38rem at 50% -12%, #ffffff 0%, rgb(255 255 255 / 0) 70%);
+
+  --sk-panel-bg: #ffffff;
+  --sk-panel-border: 1px solid #e4e6e8;
+  --sk-panel-border-color: #e4e6e8;
+  --sk-panel-radius: 10px;
+  --sk-panel-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  --sk-panel-blur: none;
+  --sk-clip: none;
+  --sk-panel-pad: 2rem 2.25rem;
+
+  --sk-card-bg: #ffffff;
+  --sk-card-border: 1px solid #edeef0;
+  --sk-card-border-color: #edeef0;
+  --sk-card-radius: 6px;
+  --sk-card-shadow: none;
+  --sk-setcard-bg: #ffffff;
+  --sk-setcard-border: 1px solid #ededed;
+
+  --sk-nav-bg: #ffffff;
+  --sk-nav-border: 1px solid #e8eaec;
+  --sk-nav-blur: none;
+
+  --sk-btn-bg: #ffffff;
+  --sk-btn-fg: #27272a;
+  --sk-btn-border: 1px solid #dcdedf;
+  --sk-btn-border-color: #dcdedf;
+  --sk-btn-radius: 6px;
+  --sk-btn-shadow: none;
+  --sk-btn-hover: #f4f4f5;
+
+  --sk-primary-bg: #1f2937;
+  --sk-primary-fg: #ffffff;
+  --sk-primary-border: 1px solid #1f2937;
+
+  --sk-input-bg: #ffffff;
+  --sk-input-border: 1px solid #dcdedf;
+  --sk-input-border-color: #dcdedf;
+  --sk-input-radius: 6px;
+
+  --sk-titlebar-bg: transparent;
+  --sk-titlebar-fg: #18181b;
+  --sk-titlebar-border: 1px solid #ededed;
+  --sk-titlebar-pad: 0 0 1rem;
+  --sk-titlebar-margin: 0 0 0.5rem;
+  --sk-titlebar-weight: 600;
+  --sk-titlebar-tracking: 0.01em;
+  --sk-titlebar-size: 1.5rem;
+  --sk-titlebar-dim: #8a8f98;
+
+  --sk-item-radius: 6px;
+  --sk-item-active-bg: #f4f4f5;
+  --sk-item-active-fg: #18181b;
+  --sk-item-active-border: #e4e4e7;
+
+  --sk-mn-bg: #fafafa;
+  --sk-mn-border: #d4d4d8;
+  --sk-badge-bg: #f4f4f5;
+  --sk-badge-fg: #3f3f46;
+  --sk-badge-border: #e4e4e7;
+
+  --sk-accent-rgb: 47 111 78;
+  --sk-mask-bg: rgb(24 24 27 / 0.24);
+  --sk-mask-blur: none;
+}
+/* 简约风的文字层级：冷灰、不抢眼 */
+html[data-skin='minimal'] {
+  --read-fg: #18181b;
+  --read-fg-2: #3f3f46;
+  --read-fg-3: #71717a;
+  --read-line: #e4e4e7;
+  --read-accent: #2f6f4e;
+}
+html[data-skin='minimal'][data-read='strong'] {
+  --read-fg: #09090b;
+  --read-fg-2: #27272a;
+  --read-fg-3: #52525b;
+  --read-line: #d4d4d8;
+  --read-accent: #1f5c3e;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ② Win11 —— Fluent / Mica：半透明哑光面板、8px 圆角、1px 浅描边、
+      蓝色强调 #005fb8、输入框底部一条强调线
+   ════════════════════════════════════════════════════════════════ */
+html[data-skin='win11'] {
+  --sk-page-bg: #eef1f6;
+  /* Win11 的 Bloom 壁纸：三团低饱和冷暖光，越到边缘越淡 */
+  --sk-page-image:
+    radial-gradient(58rem 40rem at 12% 4%, rgb(180 205 255 / 0.75), transparent 62%),
+    radial-gradient(52rem 36rem at 88% 10%, rgb(214 198 255 / 0.7), transparent 62%),
+    radial-gradient(64rem 42rem at 62% 102%, rgb(178 226 255 / 0.7), transparent 64%);
+
+  --sk-panel-bg: rgb(252 252 252 / 0.8);
+  --sk-panel-border: 1px solid rgb(0 0 0 / 0.06);
+  --sk-panel-border-color: rgb(0 0 0 / 0.06);
+  --sk-panel-radius: 8px;
+  --sk-panel-shadow: 0 2px 4px rgb(0 0 0 / 0.04), 0 12px 28px rgb(0 0 0 / 0.06);
+  --sk-panel-blur: blur(30px) saturate(1.5);
+  --sk-clip: none;
+  --sk-panel-pad: 2rem 2.25rem;
+
+  --sk-card-bg: rgb(255 255 255 / 0.94);
+  --sk-card-border: 1px solid rgb(0 0 0 / 0.05);
+  --sk-card-border-color: rgb(0 0 0 / 0.04);
+  --sk-card-radius: 4px;
+  --sk-card-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+  --sk-setcard-bg: rgb(255 255 255 / 0.72);
+  --sk-setcard-border: 1px solid rgb(0 0 0 / 0.05);
+
+  --sk-nav-bg: rgb(243 243 243 / 0.86);
+  --sk-nav-border: 1px solid rgb(0 0 0 / 0.05);
+  --sk-nav-blur: blur(30px) saturate(1.4);
+
+  --sk-btn-bg: rgb(255 255 255 / 0.72);
+  --sk-btn-fg: #1b1b1b;
+  --sk-btn-border: 1px solid rgb(0 0 0 / 0.08);
+  --sk-btn-border-color: rgb(0 0 0 / 0.08);
+  --sk-btn-radius: 4px;
+  --sk-btn-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  --sk-btn-hover: rgb(249 249 249 / 0.95);
+
+  --sk-primary-bg: #005fb8;
+  --sk-primary-fg: #ffffff;
+  --sk-primary-border: 1px solid rgb(255 255 255 / 0.08);
+
+  --sk-input-bg: rgb(255 255 255 / 0.72);
+  /* Fluent 输入框的签名：灰底 + 底部一条 2px 强调线 */
+  --sk-input-border: 1px solid rgb(0 0 0 / 0.07);
+  --sk-input-border-color: rgb(0 0 0 / 0.07) rgb(0 0 0 / 0.07) #005fb8;
+  --sk-input-radius: 4px;
+  --sk-input-focus: 2px solid rgb(0 95 184 / 0.35);
+
+  --sk-titlebar-bg: transparent;
+  --sk-titlebar-fg: #1b1b1b;
+  --sk-titlebar-border: 1px solid rgb(0 0 0 / 0.06);
+  --sk-titlebar-pad: 0 0 1rem;
+  --sk-titlebar-margin: 0 0 0.75rem;
+  --sk-titlebar-weight: 600;
+  --sk-titlebar-tracking: 0.01em;
+  --sk-titlebar-size: 1.45rem;
+  --sk-titlebar-dim: #6b6b6b;
+
+  --sk-item-radius: 4px;
+  --sk-item-active-bg: rgb(255 255 255 / 0.7);
+  --sk-item-active-fg: #005fb8;
+  --sk-item-active-border: rgb(0 0 0 / 0.08);
+
+  /* Fluent 的"选中/提示"是浅蓝低饱和，不是暖黄 */
+  --sk-mn-bg: rgb(0 95 184 / 0.05);
+  --sk-mn-border: rgb(0 95 184 / 0.5);
+  --sk-badge-bg: rgb(0 95 184 / 0.09);
+  --sk-badge-fg: #004c92;
+  --sk-badge-border: rgb(0 95 184 / 0.22);
+
+  --sk-accent-rgb: 0 95 184;
+  --sk-mask-bg: rgb(0 0 0 / 0.18);
+  --sk-mask-blur: blur(8px);
+}
+html[data-skin='win11'] {
+  --read-fg: #1b1b1b;
+  --read-fg-2: #3b3b3b;
+  --read-fg-3: #5c5c5c;
+  --read-line: #e3e3e3;
+  --read-accent: #005fb8;
+}
+html[data-skin='win11'][data-read='strong'] {
+  --read-fg: #0d0d0d;
+  --read-fg-2: #262626;
+  --read-fg-3: #444444;
+  --read-line: #d0d0d0;
+  --read-accent: #004c92;
+}
+/* Win11 的标题是常规字重偏中等，别用旧的发光大标题 */
+html[data-skin='win11'] .panel__title {
+  text-shadow: none !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ③ Win98 —— 青绿桌面、银灰 3D 凸起、方角、深蓝标题栏、无阴影
+   ════════════════════════════════════════════════════════════════ */
+html[data-skin='win98'] {
+  --sk-page-bg: #008080;
+  --sk-page-image: none;
+
+  /* 面板底色 = #c0c0c0；readability 用 --read-tint + --surface 拼出来，
+     这里把 tint 设成银灰、surface 拉到 1，就得到不透明的经典窗口色 */
+  --sk-panel-bg: #c0c0c0;
+  --sk-panel-border: 2px solid #ffffff;
+  --sk-panel-border-color: #ffffff #808080 #808080 #ffffff;
+  --sk-panel-radius: 0;
+  /* 98 的立体感全在 2px 四色边框上，再加内阴影就成了双线，所以不要 */
+  --sk-panel-shadow: none;
+  --sk-panel-blur: none;
+  --sk-clip: none;
+  /* 上下留 0：标题栏要顶到窗口边 */
+  --sk-panel-pad: 0 2rem 1.75rem;
+
+  /* 词条/内容区是白色凹陷面板 —— 这就是 98 里"编辑框"的样子 */
+  --sk-card-bg: #ffffff;
+  --sk-card-border: 2px solid #808080;
+  --sk-card-border-color: #808080 #ffffff #ffffff #808080;
+  --sk-card-radius: 0;
+  --sk-card-shadow: none;
+  --sk-setcard-bg: #c0c0c0;
+  /* 设置卡在 98 里是"分组框"：四周凹陷，而不是凸起的按钮面 ——
+     凸起会让人以为整块能点。 */
+  --sk-setcard-border: 2px solid #808080;
+  --sk-setcard-border-color: #808080 #ffffff #ffffff #808080;
+  --sk-setcard-shadow: none;
+
+  --sk-nav-bg: #c0c0c0;
+  --sk-nav-border: 2px solid #808080;
+  --sk-nav-blur: none;
+
+  --sk-btn-bg: #c0c0c0;
+  --sk-btn-fg: #000000;
+  --sk-btn-border: 2px solid #ffffff;
+  --sk-btn-border-color: #ffffff #808080 #808080 #ffffff;
+  --sk-btn-radius: 0;
+  --sk-btn-shadow: none;
+  --sk-btn-hover: #d0d0d0;
+  --sk-btn-active-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+
+  --sk-primary-bg: #c0c0c0;
+  --sk-primary-fg: #000000;
+  --sk-primary-border: 2px solid #ffffff;
+
+  --sk-input-bg: #ffffff;
+  --sk-input-border: 2px solid #808080;
+  --sk-input-border-color: #808080 #ffffff #ffffff #808080;
+  --sk-input-radius: 0;
+  /* 98 的焦点不是光晕，是虚线框 */
+  --sk-input-focus: 1px dotted #000000;
+  --sk-input-focus-offset: -4px;
+
+  --sk-titlebar-bg: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  --sk-titlebar-fg: #ffffff;
+  --sk-titlebar-border: 0;
+  --sk-titlebar-pad: 0.18rem 0.35rem 0.22rem 0.5rem;
+  --sk-titlebar-margin: 0 -2rem 1rem;
+  --sk-titlebar-radius: 0;
+  --sk-titlebar-weight: 700;
+  --sk-titlebar-tracking: 0.02em;
+  --sk-titlebar-size: 0.95rem;
+  --sk-titlebar-sub-size: 0.68rem;
+  --sk-titlebar-dim: #d8e4f2;
+  --sk-titlebar-align: center;
+  --sk-titlebar-text-shadow: none;
+  --sk-titlebar-btn-pad: 0.05rem 0.45rem;
+  --sk-titlebar-btn-size: 0.66rem;
+
+  --sk-item-radius: 0;
+  --sk-item-active-bg: #000080;
+  --sk-item-active-fg: #ffffff;
+  --sk-item-active-border: #000080;
+
+  --sk-mn-bg: #ffffff;
+  --sk-mn-border: #808080;
+  --sk-badge-bg: #ffffcc;
+  --sk-badge-fg: #000000;
+  --sk-badge-border: #808080;
+
+  --sk-accent-rgb: 0 0 128;
+  --sk-mask-bg: rgb(0 0 0 / 0.4);
+  --sk-mask-blur: none;
+}
+html[data-skin='win98'] {
+  --read-fg: #000000;
+  --read-fg-2: #000000;
+  --read-fg-3: #404040;
+  --read-line: #808080;
+  --read-accent: #000080;
+  /* 桌面上不该有白蒙版，也不该糊掉壁纸 */
+  --read-scrim: 0 !important;
+  --read-blur: 0px !important;
+  /* 面板/词条全不透明：98 没有半透明窗口 */
+  --read-tint: 192 192 192 !important;
+  --surface-panel: 1 !important;
+  --surface-card: 1 !important;
+  --surface-entry: 1 !important;
+  --surface-modal: 1 !important;
+  --surface-nav: 1 !important;
+}
+html[data-skin='win98'][data-read='strong'] {
+  --read-fg: #000000;
+  --read-fg-2: #000000;
+  --read-fg-3: #000000;
+  --read-line: #606060;
+}
+/* 标题栏里的按钮：98 的小方钮，别用蓝底主按钮。
+   类名写两遍是必须的 —— 上面那条通用规则带 :not()，优先级比单类高，
+   只写一遍会被它压住（这是实测出来的，别删）。 */
+html[data-skin='win98']:not([data-skin='aero']) .panel__head .panel__fs.panel__fs {
+  background: #c0c0c0 !important;
+  color: #000000 !important;
+  border: 2px solid #ffffff !important;
+  border-color: #ffffff #808080 #808080 #ffffff !important;
+}
+/* 词条区在 98 里是白底黑字，边框已经由 --sk-card-border 处理 */
+html[data-skin='win98'] .entry__text,
+html[data-skin='win98'] .entry__meaning {
+  color: #000000 !important;
+}
+/* 当前页是深蓝底：里面的文字必须翻白，否则黑字压深蓝等于看不见。
+   readability.css 里给 .side-nav__label 钉了 var(--read-fg)，优先级不比这条低，
+   所以要连子元素一起点名。 */
+html[data-skin='win98'] .side-nav__item.is-active .side-nav__label,
+html[data-skin='win98'] .side-nav__item.is-active .side-nav__no,
+html[data-skin='win98'] .side-nav__item.is-active .side-nav__en,
+html[data-skin='win98'] .side-nav__item.is-active .side-nav__hint {
+  color: #ffffff !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ④ WinXP —— Luna 蓝：蓝天绿丘桌面、蓝色窗口边框、
+      渐变蓝标题栏、米色窗口内容、圆角按钮
+   ════════════════════════════════════════════════════════════════ */
+html[data-skin='winxp'] {
+  /* Bliss 壁纸的近似：上方天蓝，下方草绿丘陵 */
+  --sk-page-bg: #2f7fdc;
+  --sk-page-image:
+    radial-gradient(78rem 30rem at 22% 116%, #6fbb56 0%, #4f9c3d 38%, rgb(79 156 61 / 0) 39%),
+    radial-gradient(92rem 34rem at 76% 122%, #7cc463 0%, #4a9438 42%, rgb(74 148 56 / 0) 43%),
+    linear-gradient(180deg, #9fd8ff 0%, #63b0f5 34%, #3a8be4 62%, #2368c4 100%);
+
+  --sk-panel-bg: #ece9d8;
+  --sk-panel-border: 3px solid #0831d9;
+  --sk-panel-border-color: #0831d9;
+  --sk-panel-radius: 8px 8px 5px 5px;
+  --sk-panel-shadow: 0 10px 26px rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.5);
+  --sk-panel-blur: none;
+  --sk-clip: none;
+  --sk-panel-pad: 0 2.25rem 1.9rem;
+
+  --sk-card-bg: #ffffff;
+  --sk-card-border: 1px solid #aca899;
+  --sk-card-border-color: #aca899;
+  --sk-card-radius: 3px;
+  --sk-card-shadow: none;
+  --sk-setcard-bg: #ffffff;
+  --sk-setcard-border: 1px solid #aca899;
+  --sk-setcard-shadow: none;
+
+  --sk-nav-bg: #ece9d8;
+  --sk-nav-border: 1px solid #aca899;
+  --sk-nav-blur: none;
+
+  /* XP 按钮：上亮下暗的米色渐变 + 1px 深蓝细边 */
+  --sk-btn-bg: linear-gradient(180deg, #ffffff 0%, #f5f3ec 46%, #e3ded1 100%);
+  --sk-btn-fg: #1a1a1a;
+  --sk-btn-border: 1px solid #003c74;
+  --sk-btn-border-color: #003c74;
+  --sk-btn-radius: 3px;
+  --sk-btn-shadow: inset 0 1px 0 #ffffff;
+  --sk-btn-hover: linear-gradient(180deg, #ffffff 0%, #fffdf4 46%, #f0e9d8 100%);
+  --sk-btn-active-shadow: inset 0 1px 3px rgb(0 0 0 / 0.22);
+
+  --sk-primary-bg: linear-gradient(180deg, #5aa9ff 0%, #1a6fe0 48%, #0d5cd8 100%);
+  --sk-primary-fg: #ffffff;
+  --sk-primary-border: 1px solid #003c74;
+
+  --sk-input-bg: #ffffff;
+  --sk-input-border: 1px solid #7f9db9;
+  --sk-input-border-color: #7f9db9;
+  --sk-input-radius: 2px;
+  --sk-input-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.08);
+  --sk-input-focus: 1px solid #0054e3;
+
+  --sk-titlebar-bg: linear-gradient(
+    180deg,
+    #0e97ff 0%,
+    #0a6ae6 8%,
+    #0a5cdb 42%,
+    #0a55d4 88%,
+    #073fb6 100%
+  );
+  --sk-titlebar-fg: #ffffff;
+  --sk-titlebar-border: 0;
+  --sk-titlebar-pad: 0.42rem 0.6rem 0.5rem 0.9rem;
+  --sk-titlebar-margin: 0 -2.25rem 1rem;
+  --sk-titlebar-radius: 5px 5px 0 0;
+  --sk-titlebar-weight: 700;
+  --sk-titlebar-tracking: 0.02em;
+  --sk-titlebar-size: 1.05rem;
+  --sk-titlebar-sub-size: 0.7rem;
+  --sk-titlebar-dim: #cfe2ff;
+  --sk-titlebar-align: center;
+  --sk-titlebar-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.15);
+  --sk-titlebar-text-shadow: 1px 1px 1px rgb(0 0 0 / 0.5);
+  --sk-titlebar-btn-pad: 0.12rem 0.55rem;
+  --sk-titlebar-btn-size: 0.68rem;
+
+  --sk-item-radius: 3px;
+  --sk-item-active-bg: linear-gradient(180deg, #ffffff 0%, #ffe9b8 100%);
+  --sk-item-active-fg: #1a1a1a;
+  --sk-item-active-border: #e0a92c;
+
+  --sk-mn-bg: #ffffff;
+  --sk-mn-border: #7f9db9;
+  --sk-badge-bg: #fffbe6;
+  --sk-badge-fg: #6b4a00;
+  --sk-badge-border: #d9c17a;
+
+  --sk-accent-rgb: 11 75 184;
+  --sk-mask-bg: rgb(23 54 110 / 0.32);
+  --sk-mask-blur: none;
+}
+html[data-skin='winxp'] {
+  --read-fg: #000000;
+  --read-fg-2: #1a1a1a;
+  --read-fg-3: #4a4a4a;
+  --read-line: #aca899;
+  --read-accent: #0b4bb8;
+  --read-scrim: 0 !important;
+  --read-blur: 0px !important;
+  --read-tint: 236 233 216 !important;
+  --surface-panel: 1 !important;
+  --surface-card: 1 !important;
+  --surface-entry: 1 !important;
+  --surface-modal: 1 !important;
+  --surface-nav: 1 !important;
+}
+html[data-skin='winxp'][data-read='strong'] {
+  --read-fg: #000000;
+  --read-fg-2: #000000;
+  --read-fg-3: #333333;
+  --read-line: #8c8a7c;
+}
+/* XP 标题栏按钮：保持米色渐变，别变成蓝底主按钮（同样要两遍类名） */
+html[data-skin='winxp']:not([data-skin='aero']) .panel__head .panel__fs.panel__fs {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f3ec 46%, #e3ded1 100%) !important;
+  color: #1a1a1a !important;
+  border: 1px solid #003c74 !important;
+}
+/* XP 里"当前页"是浅黄高亮，用变量做不出来（渐变），单独写一条 */
+html[data-skin='winxp'] .side-nav__item.side-nav__item.is-active {
+  background: linear-gradient(180deg, #ffffff 0%, #ffe9b8 100%) !important;
+  box-shadow: inset 0 0 0 1px #e0a92c !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   收尾：皮肤下不该再出现的 Aero 特征
+   ════════════════════════════════════════════════════════════════ */
+/* 面板标题原来的绿色发光大字，在非 Aero 皮肤里都收掉 */
+html[data-skin]:not([data-skin='aero']) .panel__title {
+  text-shadow: none !important;
+}
+/* 这三套风格的"底色"本身就是设计的一部分（98 的青绿 / XP 的蓝天绿丘 /
+   简约的白纸），用户上传的照片退成一层极淡的纹理，别把整体色调带跑。
+   Aero 与 Win11 保留完整照片 —— 那两套本来就要"透出背景"。 */
+html[data-skin='win98'] .page-bg,
+html[data-skin='winxp'] .page-bg {
+  opacity: 0.16;
+}
+html[data-skin='minimal'] .page-bg {
+  opacity: 0.06;
+}
+
+/* 「页面背景」里的玻璃样张：硬边风格下它不是玻璃，是块贴图 */
+html[data-skin='win98'] .bg-setting__glass,
+html[data-skin='winxp'] .bg-setting__glass {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* 设置里的"风格选择"按钮本身也跟着方角：否则 Win98 下满屏直角里
+   只有这一组是圆角，看着像没换皮肤成功。用类名重复压过 scoped 样式。 */
+html[data-skin='win98'] .skin-card.skin-card,
+html[data-skin='win98'] .skin-card__demo.skin-card__demo {
+  border-radius: 0 !important;
+}
+html[data-skin='win98'] .skin-card.skin-card {
+  border-width: 2px !important;
+  border-color: #ffffff #808080 #808080 #ffffff !important;
+}
+html[data-skin='winxp'] .skin-card.skin-card {
+  border-radius: 4px !important;
+  border-color: #aca899 !important;
+}
+/* 选中环的颜色跟着皮肤走（Win98 深蓝 / XP 蓝 / Win11 蓝 / 简约墨绿），
+   已经在 MainView 里用 --read-accent 做了，这里只把阴影换成同色描边 */
+/* Win98 下这几处还有圆角：预设按钮、色卡、预览框、风格缩略图。
+   逐条点名而不是用 * 通配，避免把头像/圆点之类本该是圆的东西也削方。 */
+html[data-skin='win98'] .read-preset.read-preset,
+html[data-skin='win98'] .read-tint.read-tint,
+html[data-skin='win98'] .read-preview.read-preview,
+html[data-skin='win98'] .bg-setting__preview.bg-setting__preview {
+  border-radius: 0 !important;
+}

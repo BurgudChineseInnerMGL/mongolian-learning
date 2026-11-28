@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  full.html —— 传统蒙古文竖排 UI【完整内容示范版】
+  ----------------------------------------------------------------------------
+  与 template.html（空骨架）的区别：
+    · template.html 只有结构 + 占位符，适合从零起新项目；
+    · full.html 含 13 个模块的真实蒙文内容 + 学习面板精细布局，
+      是已经调好的可运行成品，适合直接拿来改文案 / 作为参考实现。
+  配套文件（全部在本目录，开箱即用）：
+    full.css       完整样式（框架层 + 13 模块业务样式 + 响应式）
+    mn2zh.js       蒙汉校对词典（点侧栏「中」替换、点「MN」还原）
+    assets/fonts/  蒙古文竖排字体
+  ============================================================================
+-->
+<html lang="mn-Mong" data-locale="mn" data-skin="aero">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>蒙古语学习 · 背单词</title>
+  <link rel="stylesheet" href="full.css?v=1">
+  <link rel="stylesheet" href="overrides.css?v=4">
+</head>
+<body class="app-ready">
+
+  <!-- 背景层：aero 皮肤依赖有颜色的背景 -->
+  <div class="page-bg"></div>
+  <div class="page-scrim"></div>
+
+  <!-- 应用外壳 -->
+  <div class="relative app-shell">
+
+    <!-- ==================== 左侧浅色玻璃侧栏 ==================== -->
+    <nav class="side-nav" aria-label="主导航">
+      <div class="side-nav__head">
+        <div class="side-nav__tools">
+          <div class="side-nav__tool-pair">
+            <button class="side-nav__tool" type="button" title="收起">☰</button>
+            <button class="side-nav__tool" type="button" title="横向导航">▤</button>
+          </div>
+          <button class="side-nav__tool side-nav__tool--logout" type="button" title="注销"><span class="mn-run">ᠭᠠᠷᠬᠤ</span></button>
+        </div>
+
+        <div class="side-nav__user side-nav__user--top">
+          <div class="side-nav__user-row">
+            <span class="auto-avatar auto-avatar--stripe"><span class="auto-avatar__ink">U</span></span>
+            <span class="side-nav__user-name">UI适配测试</span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="side-nav__list">
+        <li><button class="side-nav__item is-active" type="button" data-panel="1"><span class="side-nav__no">01</span><span class="side-nav__label">ᠰᠤᠷᠬᠤ</span><span class="side-nav__en">STUDY</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="2"><span class="side-nav__no">02</span><span class="side-nav__label">ᠰᠤᠷᠬᠤ ᠪᠢᠴᠢᠭ ᠵᠢᠡᠷ ᠰᠤᠷᠤᠯᠴᠠᠬᠤ</span><span class="side-nav__en">TEXTBOOK</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="3"><span class="side-nav__no">03</span><span class="side-nav__label">ᠦᠭᠡ ᠬᠠᠢᠬᠤ</span><span class="side-nav__en">SEARCH</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="4"><span class="side-nav__no">04</span><span class="side-nav__label">ᠵᠢᠷᠤᠭ</span><span class="side-nav__en">IMAGE</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="5"><span class="side-nav__no">05</span><span class="side-nav__label">ᠦᠭᠡᠰ ᠦᠨ ᠰᠠᠩ</span><span class="side-nav__en">LIBRARY</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="6"><span class="side-nav__no">06</span><span class="side-nav__label">ᠵᠦᠢᠯ</span><span class="side-nav__en">GRAMMAR</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="7"><span class="side-nav__no">07</span><span class="side-nav__label">ᠲᠡᠮᠳᠡᠭᠯᠡᠯ ᠤᠨ ᠳᠡᠹᠲ᠋ᠡᠷ</span><span class="side-nav__en">NOTEBOOK</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="8"><span class="side-nav__no">08</span><span class="side-nav__label">ᠶᠡᠷᠦᠩᠬᠡᠢ ᠰᠤᠷᠪᠤᠯᠵᠢ</span><span class="side-nav__en">RESOURCES</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="9"><span class="side-nav__no">09</span><span class="side-nav__label">ᠴᠡᠩᠭᠡᠯ</span><span class="side-nav__en">ENTERTAINMENT</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="10"><span class="side-nav__no">10</span><span class="side-nav__label">ᠠᠰᠠᠭᠤᠳᠠᠯ ᠤᠨ ᠡᠷᠭᠢᠬᠦ ᠬᠣᠯᠪᠣᠭ᠎ᠠ</span><span class="side-nav__en">FEEDBACK</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="11"><span class="side-nav__no">11</span><span class="side-nav__label">ᠳᠡᠮᠵᠢᠬᠦ</span><span class="side-nav__en">SUPPORT</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="12"><span class="side-nav__no">12</span><span class="side-nav__label">ᠬᠤᠪᠢ ᠬᠥᠮᠦᠨ</span><span class="side-nav__en">PROFILE</span></button></li>
+        <li><button class="side-nav__item" type="button" data-panel="13"><span class="side-nav__no">13</span><span class="side-nav__label">ᠪᠠᠢᠭᠤᠯᠬᠤ</span><span class="side-nav__en">SETTINGS</span></button></li>
+      </ul>
+
+      <div class="side-nav__foot">
+        <button class="side-nav__code" type="button"><span>⌨</span><span class="side-nav__code-text"><span class="mn-run">ᠬᠤᠪᠢᠶᠠᠯᠴᠠᠬᠤ ᠺᠣᠳ᠋ ᠣᠷᠤᠭᠤᠯᠬᠤ</span></span></button>
+        <a class="side-nav__back" href="#"><span class="mn-run">ᠪᠤᠴᠠᠬᠤ</span></a>
+        <div class="side-nav__hint">
+          <span class="mn-run">ᠭᠦᠶᠦᠯᠭᠡᠬᠦ ᠳᠤᠭᠤᠢ</span> /
+          <span class="mn-run">← → ᠬᠤᠭᠤᠳᠠᠰᠤ ᠡᠷᠭᠢᠭᠦᠯᠬᠦ</span>
+        </div>
+        <div class="langsw langsw--sm side-nav__lang" role="group" aria-label="Language">
+          <button class="langsw__btn" type="button" data-set="zh">中</button>
+          <button class="langsw__btn" type="button" data-set="en">EN</button>
+          <button class="langsw__btn is-on" type="button" data-set="mn">MN</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ==================== 主内容区 ==================== -->
+    <main class="relative main-flex">
+      <header class="m-bar">
+        <button class="m-bar__btn" type="button"><span class="m-bar__burger"></span></button>
+        <span class="m-bar__title"><span class="mn-run">ᠰᠤᠷᠬᠤ</span></span>
+      </header>
+
+      <div class="main-page">
+        <div class="content">
+          <div class="track" id="replicaTrack">
+
+            <!-- ===== 01 学习 STUDY ===== -->
+            <section class="panel" id="panel-1">
+              <header class="panel__head">
+                <span class="panel__no">01</span>
+                <h2 class="panel__title"><span class="mn-run">ᠰᠤᠷᠬᠤ</span></h2>
+                <span class="panel__en">STUDY</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+
+              <div class="panel__body">
+              <section class="hr">
+                <div class="hr__top">
+                  <p class="hr__title"><span class="mn-run">ᠶᠡᠷᠦᠩᠬᠡᠢ ᠰᠤᠷᠪᠤᠯᠵᠢ</span><span class="hr__en">RESOURCES</span><span class="hr__total">5</span></p>
+                  <div class="hr__side">
+                    <span class="hr__counts">
+                      <button class="hr__count" type="button"><b class="hr__num">2</b><span class="hr__key">单词本</span></button>
+                      <button class="hr__count" type="button"><b class="hr__num">2</b><span class="hr__key">语法册</span></button>
+                      <button class="hr__count" type="button"><b class="hr__num">1</b><span class="hr__key">课程</span></button>
+                    </span>
+                    <ul class="hr__list hr__list--inline">
+                      <li class="hr__item"><span class="hr__tag is-courses">课程</span><button class="hr__name" type="button">小学蒙古语 · 第一册</button><span class="hr__meta">5 课 · 37 词</span></li>
+                      <li class="hr__item"><span class="hr__tag is-books">词本</span><button class="hr__name" type="button">tesr</button><span class="hr__meta">12 词</span></li>
+                      <li class="hr__item"><span class="hr__tag is-books">词本</span><button class="hr__name" type="button">蒙文基础词</button><span class="hr__meta">8 词</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+              <button class="hr__all" type="button"><span class="mn-run">ᠪᠦᠭᠦᠳᠡ ᠶᠢ ᠬᠠᠷᠠᠬᠤ</span> →</button>
+              <div class="panel__cols">
+                <div class="panel__col">
+                  <div class="task-line">
+                    <p class="panel__lead"><span class="mn-run">ᠥᠨᠥᠳᠥᠷ ᠦᠨ ᠳᠠᠭᠠᠭᠠᠯᠭ᠎ᠠ</span></p>
+                    <div class="stats">
+                      <div class="stat"><div class="stat__num">10</div><div class="stat__key"><span class="mn-run">ᠰᠢᠨ᠎ᠡ ᠦᠭᠡ ᠶᠢᠨ ᠵᠣᠷᠢᠯᠲᠠ</span></div></div>
+                      <div class="stat"><div class="stat__num">20</div><div class="stat__key"><span class="mn-run">ᠳᠠᠪᠲᠠᠯᠭ᠎ᠠ ᠶᠢᠨ ᠵᠣᠷᠢᠯᠭ᠎ᠠ</span></div></div>
+                      <div class="stat"><div class="stat__num">0</div><div class="stat__key"><span class="mn-run">ᠳᠠᠷᠠᠭᠠᠯᠠᠨ ᠪᠦᠷᠢᠳᠬᠡᠭᠦᠯᠬᠦ</span></div></div>
+                    </div>
+                  </div>
+                  <div class="wordcard-line">
+                    <p class="panel__lead"><span class="mn-run">ᠥᠨᠥᠳᠥᠷ ᠦᠨ ᠦᠭᠡ ᠶᠢᠨ ᠺᠠᠷᠲ᠋ᠡᠨ</span></p>
+                    <div class="wordcard">
+                      <div class="cleanup-line">
+                        <p class="panel__lead"><span class="mn-run">ᠦᠭᠡ ᠴᠡᠭᠡᠵᠢᠯᠡᠬᠦ</span></p>
+                        <div class="wordcard__note">
+                          <p class="panel__note">
+                          <span class="mn-run">ᠡᠨ᠎ᠡ ᠡᠳᠦᠷ ᠳᠠᠪᠲᠠᠬᠤ ᠦᠭᠡ ᠦᠭᠡᠢ</span> —
+                          <span class="mn-run">ᠰᠠᠩ</span><span class="mn-run">ᠳᠤ ᠵᠦᠢᠯ ᠨᠡᠮᠡᠭᠲᠦᠨ</span>,
+                          <span class="mn-run">ᠡᠰᠡᠪᠡᠯ</span><span class="mn-run">ᠡᠳᠦᠷ ᠦᠨ ᠰᠢᠨ᠎ᠡ ᠦᠭᠡ</span> / <span class="mn-run">ᠡᠳᠦᠷ ᠦᠨ ᠳᠠᠪᠲᠠᠯᠲᠠ</span><span class="mn-run">ᠶᠢ ᠨᠡᠮᠡᠭᠲᠦᠨ</span>.
+                          </p>
+                        </div>
+                      </div>
+                      <div class="wordcard__divider"></div>
+                      <p class="panel__note"><span class="mn-run">ᠲᠣᠪᠴᠢᠶ᠎ᠠ ᠳᠤ ᠪᠠᠶᠢᠭ᠎ᠠ ᠦᠭᠡ ᠳᠠᠪᠲᠠᠭᠳᠠᠵᠤ ᠳᠠᠭᠤᠰᠪ᠎ᠠ</span>. <span class="mn-run">ᠨᠡᠮᠡᠵᠦ ᠳᠠᠪᠲᠠᠬᠤ ᠪᠣᠯ</span><span class="mn-run">ᠡᠳᠦᠷ ᠦᠨ ᠳᠠᠪᠲᠠᠯᠲᠠ</span><span class="mn-run">ᠶᠢ ᠨᠡᠮᠡᠭᠲᠦᠨ</span>.</p>
+                      <button class="panel__fs" type="button"><span class="mn-run">ᠳᠠᠬᠢᠨ ᠨᠢᠭᠡ ᠤᠳᠠᠭ᠎ᠠ</span></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel__col">
+                  <div class="record-line">
+                    <p class="panel__lead"><span class="mn-run">ᠥᠨᠥᠳᠥᠷ ᠦᠨ ᠲᠡᠮᠳᠡᠭᠯᠡᠯ</span></p>
+                    <div class="record-body">
+                      <ul class="lines">
+                        <li class="line"><span class="line__val">ᠥᠨᠥᠭᠡᠳᠦᠷ ᠬᠠᠷᠠᠬᠠᠨ ᠲᠡᠮᠳᠡᠭᠯᠡᠭᠡᠭᠦᠢ ᠪᠠᠶᠢᠨ᠎ᠠ᠃</span></li>
+                      </ul>
+                      <p class="panel__note"><span class="mn-run">ᠲᠣᠭ᠎ᠠ ᠪᠦᠭᠦᠳᠡ ᠬᠣᠶᠢᠨ᠎ᠠ ᠲᠠᠯ᠎ᠡ ᠡᠴᠡ ᠢᠷᠡᠳᠡᠭ</span> (<code>GET /api/users/me/stats</code>).</p>
+                    </div>
+                  </div>
+                  <div class="personal-line">
+                    <p class="panel__lead panel__lead--gap"><span class="mn-run">ᠬᠤᠪᠢ ᠶᠢᠨ ᠲᠡᠮᠳᠡᠭᠯᠡᠯ</span></p>
+                    <ul class="lines personal-lines">
+                      <li class="line"><span class="line__key"><span class="mn-run">ᠬᠤᠷᠢᠮᠲᠠᠯᠠᠭᠤᠯᠵᠤ ᠪᠦᠷᠢᠳᠬᠡᠭᠦᠯᠬᠦ</span></span><span class="line__val">0</span></li>
+                      <li class="line"><span class="line__key"><span class="mn-run">ᠬᠤᠷᠢᠮᠲᠠᠯᠠᠭᠳᠠᠭᠰᠠᠨ ᠰᠢᠨ᠎ᠡ ᠦᠭᠡᠰ</span></span><span class="line__val">0</span></li>
+                      <li class="line"><span class="line__key"><span class="mn-run">ᠬᠤᠷᠢᠮᠲᠤᠯᠠᠭᠤᠯᠤᠨ ᠳᠠᠪᠲᠠᠬᠤ</span></span><span class="line__val">0</span></li>
+                      <li class="line"><span class="line__key"><span class="mn-run">ᠲᠡᠮᠳᠡᠭᠯᠡᠯ</span></span><span class="line__val">0 <span class="mn-run">ᠵᠦᠢᠯ</span></span></li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="panel__col">
+                  <div class="weakcard-line">
+                    <p class="panel__lead"><span class="mn-run">ᠠᠯᠳᠠᠭ᠎ᠠ ᠦᠭᠡᠰ ᠤᠨ ᠳᠡᠹᠲ᠋ᠡᠷ</span></p>
+                    <div class="weak-card">
+                      <p class="weak-card__num">0</p>
+                      <p class="weak-card__key"><span class="mn-run">ᠳᠠᠪᠲᠠᠬᠤ ᠶᠢ ᠬᠦᠯᠢᠶᠡᠵᠦ ᠪᠤᠢ ᠦᠭᠡ</span></p>
+                      <p class="weak-card__note"><span class="mn-run">ᠮᠠᠷᠲᠠᠭᠰᠠᠨ</span> <span class="mn-run">ᠭᠡᠵᠦ ᠬᠠᠷᠢᠭᠤᠯᠤᠭᠰᠠᠨ ᠦᠭᠡᠰ ᠠᠦᠲ᠋ᠣᠮᠠᠲ ᠢᠶᠠᠷ ᠡᠨ᠎ᠡᠳᠡ ᠣᠷᠣᠨ᠎ᠠ᠃</span></p>
+                      <div class="weak-card__btns"><button type="button"><span class="mn-run">ᠠᠯᠳᠠᠭ᠎ᠠ ᠦᠭᠡᠰ ᠤᠨ ᠳᠡᠹᠲ᠋ᠡᠷ ᠦᠵᠡᠬᠦ</span></button></div>
+                    </div>
+                  </div>
+                  <div class="study-srs">
+                    <div class="srs">
+                      <div class="srs__head"><span class="mn-run">ᠰᠡᠳᠬᠢᠯ ᠤᠨ ᠮᠤᠷᠢ</span></div>
+                      <p class="srs__params">记忆曲线 · 当前默认参数（1 / 3 / ×2）</p>
+                      <p class="srs__line"><span class="srs__line-k"><span class="mn-run">ᠳᠠᠷᠠᠭ᠎ᠠ ᠨᠢ</span></span> <span class="srs__line-v">1 天 → 3 天 → 8 天 → 20 天 → 50 天 → 125 天 → 313 天 → 365 天</span></p>
+                      <div class="srs__chart">
+                        <div class="srs__bar" style="--h:6%"><span>1</span></div>
+                        <div class="srs__bar" style="--h:10%"><span>3</span></div>
+                        <div class="srs__bar" style="--h:18%"><span>8</span></div>
+                        <div class="srs__bar" style="--h:30%"><span>20</span></div>
+                        <div class="srs__bar" style="--h:45%"><span>50</span></div>
+                        <div class="srs__bar" style="--h:62%"><span>125</span></div>
+                        <div class="srs__bar" style="--h:82%"><span>313</span></div>
+                        <div class="srs__bar" style="--h:100%"><span>365</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </div>
+
+            </section>
+
+            <!-- ===== 02 教材 TEXTBOOK ===== -->
+            <section class="panel" id="panel-2">
+              <header class="panel__head">
+                <span class="panel__no">02</span>
+                <h2 class="panel__title"><span class="mn-run">ᠰᠤᠷᠬᠤ ᠪᠢᠴᠢᠭ ᠵᠢᠡᠷ ᠰᠤᠷᠤᠯᠴᠠᠬᠤ</span></h2>
+                <span class="panel__en">TEXTBOOK</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <div class="panel__note"><span class="mn-run">ᠨᠣᠮᠤᠳ</span> · <span class="mn-run">ᠬᠢᠴᠢᠶᠡᠯ ᠣᠷᠤᠭᠤᠯᠬᠤ</span></div>
+              <ul class="hr__list">
+                <li class="hr__item"><span class="hr__tag is-courses">课</span><button class="hr__name" type="button">ᠪᠠᠭᠠᠰᠤ ᠮᠤᠩᠭᠤᠯ ᠪᠢᠴᠢᠭ · ᠡᠬᠢᠨ ᠳᠡᠹᠲ᠋ᠡᠷ</button><span class="hr__meta">5 课 · 37 词</span></li>
+                <li class="hr__item"><span class="hr__tag is-books">词</span><button class="hr__name" type="button">ᠦᠭᠡᠰ ᠦᠨ ᠳᠡᠹᠲ᠋ᠡᠷ</button><span class="hr__meta">12 词</span></li>
+                <li class="hr__item"><span class="hr__tag is-books">词</span><button class="hr__name" type="button">ᠮᠤᠩᠭᠤᠯ ᠦᠨᠳᠦᠰᠦᠨ ᠦᠭᠡᠰ</button><span class="hr__meta">8 词</span></li>
+              </ul>
+              <div class="set-card">
+                <div class="set-card__title"><span class="mn-run">ᠬᠢᠴᠢᠶᠡᠯ ᠣᠷᠤᠭᠤᠯᠬᠤ</span></div>
+                <div class="set-card__note"><span class="mn-run">ᠬᠢᠴᠢᠶᠡᠯ ᠵᠢᠷᠤᠭ ᠪᠤᠶᠤ ᠦᠭᠡᠰ ᠦᠨ ᠳᠡᠹᠲ᠋ᠡᠷ ᠣᠷᠤᠭᠤᠯᠬᠤ</span></div>
+                <div class="scope-row"><span class="scope-row__label"><span class="mn-run">ᠬᠡᠯᠪᠡᠷᠢ</span></span><button class="scope-pill is-on" type="button"><span class="mn-run">ᠪᠦᠬᠢ ᠶᠢ ᠰᠣᠯᠢᠬᠤ</span></button><button class="scope-pill" type="button"><span class="mn-run">ᠨᠡᠮᠡᠬᠦ</span></button></div>
+              </div>
+            </section>
+
+            <!-- ===== 03 查词 SEARCH ===== -->
+            <section class="panel" id="panel-3">
+              <header class="panel__head">
+                <span class="panel__no">03</span>
+                <h2 class="panel__title"><span class="mn-run">ᠦᠭᠡ ᠬᠠᠢᠬᠤ</span></h2>
+                <span class="panel__en">SEARCH</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <p class="panel__lead"><span class="mn-run">ᠪᠦᠬᠦ ᠦᠭᠡ ᠶᠢᠨ ᠳᠡᠹᠲ᠋ᠡᠷ ᠳᠣᠲᠣᠷ᠎ᠠ ᠬᠠᠶᠢᠬᠤ</span> — <span class="mn-run">ᠦᠭᠡ ᠶᠢᠨ ᠬᠡᠯᠪᠡᠷᠢ᠂ ᠲᠠᠶᠢᠯᠪᠤᠷᠢ ᠲᠡᠮᠳᠡᠭᠯᠡᠯ ᠱᠣᠱᠢᠭ᠎ᠠ ᠪᠦᠭᠦᠳᠡ ᠣᠨᠤᠬᠤ ᠪᠣᠯᠤᠮᠵᠢᠲᠠᠢ</span></p>
+              <div class="scope-row">
+                <span class="scope-row__label"><span class="mn-run">ᠬᠦᠷᠢᠶ᠎ᠡ</span></span>
+                <button class="scope-pill is-on" type="button"><span class="mn-run">ᠪᠦᠬᠦ</span></button>
+                <button class="scope-pill" type="button"><span class="mn-run">ᠦᠭᠡ ᠶᠢᠨ ᠬᠡᠯᠪᠡᠷᠢ</span></button>
+                <button class="scope-pill" type="button"><span class="mn-run">ᠲᠠᠶᠢᠯᠪᠤᠷᠢᠯᠠᠯ</span></button>
+                <button class="scope-pill" type="button"><span class="mn-run">ᠬᠣᠯᠪᠣᠭ᠎ᠠ ᠦᠭᠡ</span></button>
+                <button class="scope-pill" type="button"><span class="mn-run">ᠵᠢᠱ᠌ᠢᠶ᠎ᠡ ᠥᠭᠦᠯᠡᠪᠦᠷᠢ</span></button>
+              </div>
+              <div class="scope-row scope-row--match">
+                <span class="scope-row__label"><span class="mn-run">ᠡᠪᠣᠴᠡᠯᠳᠣᠯ</span></span>
+                <button class="scope-pill is-on" type="button"><span class="mn-run">ᠪᠠᠯᠠᠷᠬᠠᠢ</span></button>
+                <button class="scope-pill" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠭᠦᠷᠡᠩ</span></button>
+              </div>
+              <div class="panel__search-row">
+                <input class="search-input wb-word-input" type="text" placeholder="ᠲᠦᠯᠬᠢᠭᠦᠷ ᠦᠭᠡ ᠣᠷᠤᠭᠤᠯᠵᠤ ᠬᠠᠶᠢᠵᠤ ᠡᠬᠢᠯᠡᠬᠦ ᠦᠷ᠎ᠡ ᠳዠᠩ ᠨᠢ">
+              </div>
+              <div class="bw-detail">
+                <div class="detail__mn mn-fs-3">ᠮᠤᠩᠭᠤᠯ</div>
+                <div class="detail__body"><div class="detail__line"><span class="detail__label">ᠲᠠᠶᠢᠯᠪᠤᠷᠢ</span>：蒙古；蒙古族的</div><div class="detail__line"><span class="detail__label">ᠦᠭᠡ ᠶᠢᠨ ᠲᠥᠷᠥᠯ</span>：名词 / 形容词</div></div>
+              </div>
+            </section>
+
+            <!-- ===== 04 识图 IMAGE ===== -->
+            <section class="panel" id="panel-4">
+              <header class="panel__head">
+                <span class="panel__no">04</span>
+                <h2 class="panel__title"><span class="mn-run">ᠵᠢᠷᠤᠭ</span></h2>
+                <span class="panel__en">IMAGE</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <p class="panel__lead"><span class="mn-run">ᠨᠣᠮ ᠤᠨ ᠬᠠᠭᠤᠳᠠᠰᠤ ᠪᠤᠶᠤ ᠵᠢᠷᠤᠭ ᠢ ᠵᠠᠰᠠᠪᠤᠷᠢᠯᠠᠬᠤ ᠪᠣᠯᠤᠮᠵᠢ ᠲᠠᠢ ᠵᠦᠢᠯ ᠪᠣᠯᠭᠠᠨ᠎ᠠ</span></p>
+              <div class="ocr-drop">＋ <span class="mn-run">ᠵᠢᠷᠤᠭ ᠣᠷᠤᠭᠤᠯᠬᠤ / ᠰᠢᠭᠦᠬᠦ</span></div>
+              <p class="panel__note"><span class="mn-run">ᠡᠬᠢᠨ ᠳᠦ ᠪᠠᠭᠠᠨ᠎ᠠ ᠪᠠᠷ ᠬᠤᠪᠢᠶᠠᠵᠤ ᠰᠢᠭᠦᠨ᠎ᠡ᠃</span></p>
+            </section>
+
+            <!-- ===== 05 词库 LIBRARY ===== -->
+            <section class="panel" id="panel-5">
+              <header class="panel__head">
+                <span class="panel__no">05</span>
+                <h2 class="panel__title"><span class="mn-run">ᠦᠭᠡᠰ ᠦᠨ ᠰᠠᠩ</span></h2>
+                <span class="panel__en">LIBRARY</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <div class="lib">
+                <div class="lib__books">
+                  <p class="panel__lead"><span class="mn-run">ᠮᠢᠨᠦ ᠦᠭᠡᠰ ᠦᠨ ᠳᠡᠹᠲ᠋ᠡᠷ</span> ＋ <span class="mn-run">ᠰᠢᠨ᠎ᠡ ᠪᠠᠶᠢᠭᠤᠯᠬᠤ</span></p>
+                  <ul class="hr__list">
+                    <li class="hr__item"><span class="hr__tag is-books">词本</span><button class="hr__name" type="button">tesr</button><span class="hr__meta">12 词</span></li>
+                    <li class="hr__item"><span class="hr__tag is-books">词本</span><button class="hr__name" type="button">蒙文基础词</button><span class="hr__meta">8 词</span></li>
+                  </ul>
+                </div>
+                <div class="lib__entries">
+                  <p class="panel__lead"><span class="mn-run">ᠵᠡᠭᠦᠨ ᠲᠠᠯ᠎ᠠ ᠡᠴᠡ ᠨᠢᠭᠡ ᠦᠭᠡ ᠶᠢ ᠰᠣᠩᠭᠤᠨ᠎ᠠ᠃</span></p>
+                  <div class="entry-grid">
+                    <div class="entry"><div class="entry__mn wcard__mn mn-fs-2">ᠬᠡᠯᠡ</div><div class="entry__zh">语言</div></div>
+                    <div class="entry"><div class="entry__mn wcard__mn mn-fs-2">ᠪᠢᠴᠢᠭ</div><div class="entry__zh">文字、书</div></div>
+                    <div class="entry"><div class="entry__mn wcard__mn mn-fs-2">ᠰᠣᠶᠤᠯ</div><div class="entry__zh">文化</div></div>
+                    <div class="entry"><div class="entry__mn wcard__mn mn-fs-2">ᠲᠡᠦᠬᠡ</div><div class="entry__zh">历史</div></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ===== 06 语法 GRAMMAR ===== -->
+            <section class="panel" id="panel-6">
+              <header class="panel__head">
+                <span class="panel__no">06</span>
+                <h2 class="panel__title"><span class="mn-run">ᠵᠦᠢᠯ</span></h2>
+                <span class="panel__en">GRAMMAR</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <div class="gr">
+                <aside class="gr-nav">
+                  <div class="gr-nav__head"><span class="mn-run">ᠬᠡᠯᠡ ᠵᠦᠢ ᠶᠢᠨ ᠳᠡᠹᠲ᠋ᠡᠷ</span></div>
+                  <ul class="gr-cat-list">
+                    <li><button class="gr-cat is-on" type="button"><span class="gr-cat__main"><span class="mn-run">ᠪᠦᠬᠦ</span> ALL</span><span class="gr-cat__n">25</span></button></li>
+                    <li><button class="gr-cat" type="button"><span class="gr-cat__main"><span class="mn-run">ᠦᠰᠦᠭ ᠪᠠ ᠠᠪᠢᠶᠠᠯ</span> SCRIPT</span></button></li>
+                    <li><button class="gr-cat" type="button"><span class="gr-cat__main"><span class="mn-run">ᠨᠡᠷ᠎ᠡ ᠪᠠ ᠲᠢᠶᠢᠨ</span> CASES</span></button></li>
+                    <li><button class="gr-cat" type="button"><span class="gr-cat__main"><span class="mn-run">ᠲᠡᠭᠦᠯᠡᠭᠡᠴᠢ</span> PRONOUNS</span></button></li>
+                    <li><button class="gr-cat" type="button"><span class="gr-cat__main"><span class="mn-run">ᠦᠢᠯᠡ ᠪᠠ ᠴᠠᠭ</span> VERBS</span></button></li>
+                    <li><button class="gr-cat" type="button"><span class="gr-cat__main"><span class="mn-run">ᠥᠭᠦᠯᠡᠪᠦᠷᠢ</span> SYNTAX</span></button></li>
+                    <li><button class="gr-cat" type="button"><span class="gr-cat__main"><span class="mn-run">ᠲᠤᠰᠠᠯᠠᠭᠴᠢ</span> PARTICLES</span></button></li>
+                  </ul>
+                </aside>
+                <section class="gr-main">
+                  <header class="gr-head"><div class="gr-head__lead">蒙古语语法内置语法参考：文字与发音、八个格、代词、动词时态、语序、助词。所有人可读，收藏后可以改成自己的版本。</div><div class="gr-toolbar"><span class="gr-toolbar__n">25 <span class="mn-run">ᠵᠦᠢᠯ</span></span><button class="mini-btn" type="button"><span class="mn-run">ᠬᠠᠷᠢᠭᠤᠯᠤᠭᠰᠠᠨ</span></button><button class="mini-btn mini-btn--fav" type="button"><span class="mn-run">ᠬᠣᠭᠤᠯᠠᠭᠰᠠᠨ</span></button></div></header>
+                  <div class="gr-list">
+                    <article class="gr-item"><header class="gr-item__head"><div><div class="gr-item__lead"><span class="gr-item__title">西里尔蒙古文与七个基本元音</span></div><div class="gr-item__summary">蒙古国现行文字是西里尔字母，共 35 个；元音分七个基本音，长短之分要读出来。</div></div><span class="gr-item__chev">›</span></header></article>
+                    <article class="gr-item"><header class="gr-item__head"><div><div class="gr-item__lead"><span class="gr-item__title">元音和谐：词尾为什么会变四种样子</span></div><div class="gr-item__summary">后元音词跟前元音词要接不同的词尾。</div></div><span class="gr-item__chev">›</span></header></article>
+                    <article class="gr-item is-open"><header class="gr-item__head"><div><div class="gr-item__lead"><span class="gr-item__title">传统蒙古文是竖写的</span></div><div class="gr-item__summary">传统蒙古文自上而下连写，字母在词首、词中、词尾写法不同。</div></div><span class="gr-item__chev">›</span></header><div class="gr-item__body"><div class="gr-ex__mn mn-fs-2">ᠮᠤᠩᠭᠤᠯ ᠪᠢᠴᠢᠭ ᠨᠢ ᠳᠡᠭᠰᠢᠭᠦᠯᠦᠨ ᠪᠢᠴᠢᠭᠳᠡᠨ᠎ᠡ᠃</div><p class="gr-item__note">本站的蒙文按竖排渲染，与这一传统一致。</p></div></article>
+                    <article class="gr-item"><header class="gr-item__head"><div><div class="gr-item__lead"><span class="gr-item__title">八个格一览</span></div><div class="gr-item__summary">属格 / 宾格 / 与位格 / 从格 / 工具格 / 共同格 / 方向格 / 主格。</div></div><span class="gr-item__chev">›</span></header></article>
+                    <article class="gr-item"><header class="gr-item__head"><div><div class="gr-item__lead"><span class="gr-item__title">属格：谁的</span></div><div class="gr-item__summary">-ын / -ийн / -ны / -ний，表示所属。</div></div><span class="gr-item__chev">›</span></header></article>
+                    <article class="gr-item"><header class="gr-item__head"><div><div class="gr-item__lead"><span class="gr-item__title">现在-将来时：-на / -нэ / -но / -нө</span></div><div class="gr-item__summary">按元音和谐选择词尾。</div></div><span class="gr-item__chev">›</span></header></article>
+                  </div>
+                </section>
+              </div>
+            </section>
+
+            <!-- ===== 07 笔记本 NOTEBOOK ===== -->
+            <section class="panel" id="panel-7">
+              <header class="panel__head">
+                <span class="panel__no">07</span>
+                <h2 class="panel__title"><span class="mn-run">ᠲᠡᠮᠳᠡᠭᠯᠡᠯ ᠤᠨ ᠳᠡᠹᠲ᠋ᠡᠷ</span></h2>
+                <span class="panel__en">NOTEBOOK</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <p class="panel__lead"><span class="mn-run">ᠲᠡᠮᠳᠡᠭᠯᠡᠯ</span></p>
+              <p class="panel__note"><span class="mn-run">ᠲᠣᠭ᠎ᠠ ᠪᠦᠭᠦᠳᠡ ᠬᠣᠶᠢᠨ᠎ᠠ ᠲᠠᠯ᠎ᠡ ᠡᠴᠡ ᠢᠷᠡᠳᠡᠭ᠃</span></p>
+              <button class="mini-btn mini-btn--fav" type="button">＋ <span class="mn-run">ᠰᠢᠨ᠎ᠡ ᠲᠡᠮᠳᠡᠭᠯᠡᠯ</span></button>
+              <div class="entry"><div class="entry__mn wcard__mn mn-fs-2">ᠰᠤᠷᠤᠯᠭ᠎ᠠ</div><div class="entry__zh">有声笔记 · 手写 · 录音</div></div>
+            </section>
+
+            <!-- ===== 08 资源 RESOURCES ===== -->
+            <section class="panel" id="panel-8">
+              <header class="panel__head">
+                <span class="panel__no">08</span>
+                <h2 class="panel__title"><span class="mn-run">ᠶᠡᠷᠦᠩᠬᠡᠢ ᠰᠤᠷᠪᠤᠯᠵᠢ</span></h2>
+                <span class="panel__en">RESOURCES</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <div class="scope-row">
+                <button class="scope-pill is-on" type="button">2 <span class="mn-run">ᠦᠭᠡᠰ ᠦᠨ ᠳᠡᠹᠲ᠋ᠡᠷ</span></button>
+                <button class="scope-pill" type="button">2 <span class="mn-run">ᠳᠦᠷᠢᠮ ᠨᠣᠲᠣᠭ</span></button>
+                <button class="scope-pill" type="button">1 <span class="mn-run">ᠬᠡᠴᠢᠭ</span></button>
+              </div>
+              <ul class="hr__list">
+                <li class="hr__item"><span class="hr__tag is-courses">课程</span><button class="hr__name" type="button">小学蒙古语 · 第一册</button><span class="hr__meta">5 课 · 37 词</span></li>
+                <li class="hr__item"><span class="hr__tag is-books">词本</span><button class="hr__name" type="button">tesr</button><span class="hr__meta">12 词</span></li>
+                <li class="hr__item"><span class="hr__tag is-books">词本</span><button class="hr__name" type="button">蒙文基础词</button><span class="hr__meta">8 词</span></li>
+              </ul>
+              <button class="mini-btn" type="button"><span class="mn-run">ᠪᠦᠭᠦᠳᠡ ᠶᠢ ᠬᠠᠷᠠᠬᠤ</span> →</button>
+            </section>
+
+            <!-- ===== 09 娱乐 ENTERTAINMENT ===== -->
+            <section class="panel" id="panel-9">
+              <header class="panel__head">
+                <span class="panel__no">09</span>
+                <h2 class="panel__title"><span class="mn-run">ᠴᠡᠩᠭᠡᠯ</span></h2>
+                <span class="panel__en">ENTERTAINMENT</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <div class="ent">
+                <div class="ent__intro"><span class="mn-run">ᠮᠣᠩᠭᠣᠯ ᠬᠡᠯᠡᠨ ᠦ ᠲᠧᠯᠧᠸᠢᠽ ᠪᠣᠯᠤᠨ ᠷᠠᠳᠢᠣ᠋</span></div>
+                <section class="ent__block">
+                  <header class="ent__head"><span class="mn-run">ᠲᠧᠯᠧᠸᠢᠽ ᠦᠨ ᠰᠢᠭᠤᠳ ᠳᠠᠮᠵᠢᠭᠤᠯᠤᠯᠲᠠ</span> <small>TV · 4</small></header>
+                  <ul class="hr__list"><li class="hr__item"><span class="hr__tag is-courses">TV</span><button class="hr__name" type="button">ᠮᠣᠩᠭᠤᠯ ᠲᠧᠯᠧᠸᠢᠽ</button></li></ul>
+                </section>
+                <section class="ent__block">
+                  <header class="ent__head"><span class="mn-run">ᠷᠠᠳᠢᠣ᠋ ᠨᠡᠪᠲᠡᠷᠡᠭᠦᠯᠭᠡ ᠶ᠋ᠢᠨ ᠬᠣᠷᠢᠶ᠎ᠠ</span> <small>RADIO · 11</small></header>
+                  <ul class="hr__list"><li class="hr__item"><span class="hr__tag is-books">FM</span><button class="hr__name" type="button">ᠮᠣᠩᠭᠤᠯ ᠷᠠᠳᠢᠣ᠋</button></li></ul>
+                </section>
+                <div class="rt"><span class="mn-run">ᠲᠣᠭᠯᠠᠬᠤ ᠬᠡᠷᠡᠭᠰᠡᠯ</span></div>
+                <audio class="ent__audio" controls></audio>
+              </div>
+            </section>
+
+            <!-- ===== 10 反馈 FEEDBACK ===== -->
+            <section class="panel" id="panel-10">
+              <header class="panel__head">
+                <span class="panel__no">10</span>
+                <h2 class="panel__title"><span class="mn-run">ᠠᠰᠠᠭᠤᠳᠠᠯ ᠤᠨ ᠡᠷᠭᠢᠬᠦ ᠬᠣᠯᠪᠣᠭ᠎ᠠ</span></h2>
+                <span class="panel__en">FEEDBACK</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <p class="panel__lead"><span class="mn-run">ᠠᠰᠠᠭᠤᠳᠠᠯ ᠢᠶᠠᠨ ᠪᠠᠶᠢᠭᠤᠯᠬᠤ</span></p>
+              <div class="fb">
+                <textarea class="wb-vtextarea fb__text" placeholder="ᠳᠡᠭᠰᠢᠭᠦᠯᠬᠦ ᠰᠠᠨᠠᠭ᠎ᠠ ᠪᠠᠶᠢᠨ᠎ᠠ ᠪᠣᠯ ᠡᠨ᠎ᠡᠳᠦ ᠪᠢᠴᠢᠭᠦᠯᠦᠨ᠎ᠡ᠃"></textarea>
+                <button class="panel__fs fb__submit" type="button"><span class="mn-run">ᠢᠳᠡᠭᠡᠭᠦᠯᠬᠦ</span></button>
+              </div>
+            </section>
+
+            <!-- ===== 11 赞助 SUPPORT ===== -->
+            <section class="panel" id="panel-11">
+              <header class="panel__head">
+                <span class="panel__no">11</span>
+                <h2 class="panel__title"><span class="mn-run">ᠳᠡᠮᠵᠢᠬᠦ</span></h2>
+                <span class="panel__en">SUPPORT</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <p class="panel__lead"><span class="mn-run">ᠳᠡᠮᠵᠢᠬᠦ ᠲᠥᠰᠭᠣᠪᠤᠷᠢ</span></p>
+              <div class="set-card"><div class="set-card__note"><span class="mn-run">ᠳᠡᠮᠵᠢᠬᠦ ᠲᠥᠰᠭᠣᠪᠤᠷᠢ ᠨᠢ ᠲᠥᠰᠯᠡᠭᠦᠷᠢ ᠲᠠᠭᠠᠯᠠᠬᠤ ᠪᠠ ᠦᠭᠡᠰ ᠦᠨ ᠰᠠᠩ ᠢ ᠥᠷᠭᠡᠵᠢᠭᠦᠯᠬᠦ ᠳᠦ ᠲᠤᠰᠠᠯᠠᠨ᠎ᠠ᠃</span></div><button class="panel__fs" type="button">♡ <span class="mn-run">ᠳᠡᠮᠵᠢᠬᠦ</span></button></div>
+            </section>
+
+            <!-- ===== 12 个人 PROFILE ===== -->
+            <section class="panel" id="panel-12">
+              <header class="panel__head">
+                <span class="panel__no">12</span>
+                <h2 class="panel__title"><span class="mn-run">ᠬᠤᠪᠢ ᠬᠥᠮᠦᠨ</span></h2>
+                <span class="panel__en">PROFILE</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <div class="profile-card">
+                <span class="auto-avatar auto-avatar--stripe profile-card__avatar"><span class="auto-avatar__ink">U</span></span>
+                <div><div class="profile-card__name">UI适配测试</div><div class="profile-card__user">mguitest_055914</div><div class="profile-card__meta">USER · ᠪᠠᠶᠢᠭᠤᠯᠤᠭᠰᠠᠨ 2026-11-20</div></div>
+              </div>
+              <ul class="lines">
+                <li class="line"><span class="line__key"><span class="mn-run">ᠥᠳᠦᠷ ᠦᠨ ᠰᠢᠨ᠎ᠡ ᠦᠭᠡ</span></span><span class="line__val">10</span></li>
+                <li class="line"><span class="line__key"><span class="mn-run">ᠳᠠᠪᠲᠠᠬᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ</span></span><span class="line__val">20</span></li>
+                <li class="line"><span class="line__key"><span class="mn-run">ᠵᠢᠭᠰᠠᠪᠤᠷᠢ</span></span><span class="line__val">smart</span></li>
+              </ul>
+            </section>
+
+            <!-- ===== 13 设置 SETTINGS (含 P4.11 输入方向) ===== -->
+            <section class="panel" id="panel-13">
+              <header class="panel__head">
+                <span class="panel__no">13</span>
+                <h2 class="panel__title"><span class="mn-run">ᠪᠠᠢᠭᠤᠯᠬᠤ</span></h2>
+                <span class="panel__en">SETTINGS</span>
+                <button class="panel__fs" type="button"><span class="mn-run">ᠪᠦᠷᠢᠨ ᠳᠦᠷᠰᠦ</span></button>
+              </header>
+              <div class="settings">
+                <div class="set-card set-card--wide">
+                  <div class="set-card__title"><span class="mn-run">ᠬᠤᠪᠢ ᠶᠢᠨ ᠪᠠᠨᠨᠧᠷ</span></div>
+                  <div class="set-card__note"><span class="mn-run">ᠪᠠᠨᠨᠧᠷ ᠵᠢᠷᠤᠭ 10MB ᠡᠴᠡ ᠢᠯᠡᠭᠦᠦ ᠪᠣᠯᠤᠮᠵᠢ ᠦᠭᠡᠢ᠃</span></div>
+                </div>
+                <div class="set-card set-card--wide skin-setting">
+                  <div class="set-card__title"><span class="mn-run">ᠢᠨᠲᠧᠷᠹᠧᠶᠢᠰ ᠦᠨ ᠬᠡᠪ ᠮᠠᠶ᠋ᠢᠭ</span> · Aero</div>
+                  <div class="skin-cards"><span class="skin-card is-on">Aero</span><span class="skin-card">Win11</span><span class="skin-card">Win98</span><span class="skin-card">WinXP</span></div>
+                </div>
+                <div class="set-card set-card--wide type-setting">
+                  <div class="set-card__title"><span class="mn-run">ᠪᠢᠴᠢᠪᠦᠷᠢ ᠶᠢᠨ ᠹᠣᠷᠮᠠᠲᠠᠩᠬᠠᠨ ᠤ</span></div>
+                  <div class="set-card__note"><span class="mn-run">ᠬᠢᠲᠠᠳ ᠪᠢᠴᠢᠭ ᠪᠣᠯᠤᠨ ᠮᠣᠩᠭᠤᠯ ᠪᠢᠴᠢᠭ ᠬᠣᠶᠠᠷ ᠲᠤᠰᠬᠠᠢ ᠲᠣᠭᠲᠠᠭᠠᠨ᠎ᠠ᠃</span></div>
+                  <div class="row"><span class="row__key"><span class="mn-run">ᠦᠰᠦᠭ ᠦ᠋ᠨ ᠬᠡᠮᠵᠢᠶ᠎ᠡ</span><em>字号</em></span><span class="row__val">16px</span></div>
+                  <div class="row"><span class="row__key"><span class="mn-run">ᠦᠰᠦᠭ ᠦ᠋ᠨ ᠵᠢᠩ</span><em>字重</em></span><span class="row__val">400</span></div>
+                  <div class="row"><span class="row__key"><span class="mn-run">ᠦᠭᠡ ᠶᠢᠨ ᠵᠠᠢ</span><em>词距</em></span><span class="row__val">0.3em</span></div>
+                  <div class="row"><span class="row__key"><span class="mn-run">ᠮᠥᠷ ᠦ᠋ᠨ ᠵᠠᠢ</span><em>列距</em></span><span class="row__val">1.4</span></div>
+                  <div class="row row--dir">
+                    <span class="row__key"><span class="mn-run">ᠣᠷᠤᠭᠤᠯᠬᠤ ᠴᠢᠭᠯᠡᠯ</span><em>输入方向</em></span>
+                    <span class="dir-toggle"><button type="button" class="is-on" data-dir="h">横 H</button><button type="button" data-dir="v">竖 V</button></span>
+                  </div>
+                  <input class="dir-demo wb-word-input" type="text" placeholder="ᠦᠭᠡ ᠣᠷᠤᠭᠤᠯᠬᠤ" aria-label="输入方向演示">
+                </div>
+                <div class="set-card">
+                  <div class="set-card__title"><span class="mn-run">ᠰᠢᠷᠢᠭᠦᠯ</span> · 密保</div>
+                  <div class="set-card__note"><span class="mn-run">ᠲᠣᠭᠲᠠᠭᠠᠭ᠎ᠠ ᠦᠭᠡᠢ — ᠨᠢᠭᠤᠴᠠ ᠦᠭᠡ ᠮᠠᠷᠲᠠᠪᠠᠯ ᠰᠠᠭᠤᠷᠢᠨ ᠬᠤᠭᠤᠴᠢᠳᠠᠭᠠᠯᠠᠬᠤ ᠬᠡᠷᠡᠭᠲᠡᠢ᠃</span></div>
+                </div>
+              </div>
+            </section>
+
+          </div><!-- /.track -->
+        </div><!-- /.content -->
+      </div><!-- /.main-page -->
+    </main>
+
+    <!-- ==================== 底部备案 ==================== -->
+    <footer class="appfoot" id="appfoot">
+      <button class="appfoot__toggle" id="appfootToggle" type="button" aria-label="收起/展开备案" title="收起 / 展开">›</button>
+      <div class="appfoot__inner">
+        <a class="appfoot__link appfoot__link--tool" href="#">DEMO · <span class="mn-run">ᠡᠭᠦᠷᠭᠡ ᠶᠢᠨ ᠦᠵᠡᠭᠦᠯᠪᠦᠷᠢ</span></a>
+        <a class="appfoot__link appfoot__link--tool" href="#"><span class="mn-run">ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ · ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ</span></a>
+        <a class="appfoot__link" href="#">蒙ICP备XXXXXXXXXX号-1</a>
+        <a class="appfoot__link" href="#">蒙公网安备XXXXXXXXXXXXXX号</a>
+      </div>
+    </footer>
+  </div><!-- /.app-shell -->
+
+  <script src="mn2zh.js?v=1"></script>
+  <!-- 本站 API 桥接：把模板里的假数据换成真实数据（用户/统计/词本/语法/反馈等） -->
+  <script src="api-bridge.js?v=4"></script>
+  <script>
+  (function () {
+    /* 导航：点击侧栏项 → 横向滚动到对应 panel */
+    var track = document.getElementById('replicaTrack');
+    var items = Array.from(document.querySelectorAll('.side-nav__item'));
+    var panels = Array.from(document.querySelectorAll('.panel'));
+    items.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        items.forEach(function (b) { b.classList.remove('is-active'); });
+        this.classList.add('is-active');
+        var n = this.getAttribute('data-panel');
+        var target = document.getElementById('panel-' + n);
+        if (target && track) goPanel(parseInt(n, 10) - 1);
+        var title = this.querySelector('.side-nav__label');
+        var barTitle = document.querySelector('.m-bar__title');
+        if (title && barTitle) {
+          if (window.MN2ZH) window.MN2ZH.syncNavTitle(title);
+          else barTitle.innerHTML = '<span class="mn-run">' + title.textContent.trim() + '</span>';
+        }
+      });
+    });
+
+    /* 滚轮上下 → 横向翻面（整屏翻到下一个 panel） */
+    if (track) {
+      var lock = false;
+      track.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        var i = currentPanel();
+        if ((e.deltaY > 0 && i < panels.length - 1) || (e.deltaY < 0 && i > 0)) {
+          e.preventDefault();
+          if (lock) return;
+          lock = true;
+          goPanel(i + (e.deltaY > 0 ? 1 : -1));
+          setTimeout(function () { lock = false; }, 480);
+        }
+      }, { passive: false });
+    }
+    function panelTargetScroll(p) {
+      /* 把面板左缘对齐到吸附起点所需的绝对 scrollLeft（与 scroll-padding-left 对齐） */
+      var pad = 18;
+      return track.scrollLeft + p.getBoundingClientRect().left - track.getBoundingClientRect().left - pad;
+    }
+    function currentPanel() {
+      var best = 0, bd = Infinity;
+      panels.forEach(function (p, i) {
+        var d = Math.abs(panelTargetScroll(p) - track.scrollLeft);
+        if (d < bd) { bd = d; best = i; }
+      });
+      return best;
+    }
+    function goPanel(i) {
+      var p = panels[i];
+      if (!p) return;
+      track.scrollTo({ left: panelTargetScroll(p), behavior: 'smooth' });
+      items.forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-panel') === String(i + 1)); });
+    }
+
+    /* 语言切换：点「中」把蒙文替换为汉字校对，点「MN」恢复蒙文，「EN」保留蒙文仅切标记 */
+    var langBtns = document.querySelectorAll('.langsw__btn');
+    langBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        langBtns.forEach(function (x) { x.classList.remove('is-on'); });
+        this.classList.add('is-on');
+        var loc = this.getAttribute('data-set');
+        document.documentElement.dataset.locale = loc;
+        if (window.MN2ZH) window.MN2ZH.set(loc);
+      });
+    });
+
+    /* scope-pill / gr-cat 单选激活 */
+    document.querySelectorAll('.scope-row, .gr-cat-list, .skin-cards').forEach(function (group) {
+      group.addEventListener('click', function (e) {
+        var btn = e.target.closest('.scope-pill, .gr-cat, .skin-card');
+        if (!btn) return;
+        group.querySelectorAll('.is-on').forEach(function (x) { x.classList.remove('is-on'); });
+        btn.classList.add('is-on');
+      });
+    });
+
+    /* P4.11 输入方向切换 */
+    var dirBtns = document.querySelectorAll('.dir-toggle button');
+    var demo = document.querySelector('.dir-demo');
+    dirBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        dirBtns.forEach(function (x) { x.classList.remove('is-on'); });
+        this.classList.add('is-on');
+        if (demo) demo.classList.toggle('is-vertical', this.getAttribute('data-dir') === 'v');
+      });
+    });
+
+    /* 全屏按钮：让所在 panel 进入/退出全屏 */
+    document.querySelectorAll('.panel__head > .panel__fs').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var panel = this.closest('.panel');
+        if (!panel) return;
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (panel.requestFullscreen) panel.requestFullscreen();
+      });
+    });
+    /* 右侧备案竖条：收起 / 展开 */
+    var appfoot = document.getElementById('appfoot');
+    var appfootToggle = document.getElementById('appfootToggle');
+    if (appfoot && appfootToggle) {
+      appfootToggle.addEventListener('click', function () {
+        appfoot.classList.toggle('is-collapsed');
+        var collapsed = appfoot.classList.contains('is-collapsed');
+        appfootToggle.textContent = collapsed ? '‹' : '›';
+        appfootToggle.setAttribute('aria-label', collapsed ? '展开备案' : '收起备案');
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

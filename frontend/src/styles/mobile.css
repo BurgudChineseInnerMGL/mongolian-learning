@@ -1,0 +1,62 @@
+/**
+ * 手机端全局兜底。
+ *
+ * 组件各自的断点（导航抽屉、识图面板、后台表格）留在自己的 <style scoped> 里；
+ * 这里只放"所有页面都要"的三件事：
+ *   1. 视口高度用 dvh —— 手机浏览器地址栏收起/展开时 100% 会算多，底部按钮会被顶出去；
+ *   2. 输入框 16px —— iOS 在字号 <16px 的输入框聚焦时会自动放大整页；
+ *   3. 弹窗贴边 —— 十个弹窗的遮罩（.*-mask）统一收紧内边距，小屏才装得下。
+ */
+
+/* 地址栏伸缩时跟着变的高度 */
+@supports (height: 100dvh) {
+  html,
+  body,
+  #app {
+    height: 100dvh;
+  }
+}
+
+@media (max-width: 760px) {
+  html {
+    /* 横屏时别让 Safari 自动放大字号 */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* iOS：字号 <16px 会触发聚焦缩放。只改输入类控件，不动正文排版 */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  /* 弹窗遮罩：原来上下留 4.5rem/5.5rem，手机上只剩一半屏幕 */
+  [class$='-mask'] {
+    padding: max(0.45rem, env(safe-area-inset-top)) 0.45rem
+      max(0.45rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  /* 弹窗本体：满宽、限高、内部滚动 */
+  [class$='-mask'] > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    border-radius: 10px !important;
+    clip-path: none !important;
+  }
+
+  /* 手机上没有鼠标悬停，去掉点按时的灰色高亮块 */
+  button,
+  a,
+  [role='button'],
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 滚动条在触屏上只是干扰 */
+  ::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}

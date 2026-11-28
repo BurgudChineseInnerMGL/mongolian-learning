@@ -1,0 +1,76 @@
+/**
+ * 全局文字格式层 —— 汉字 / 蒙古文 两套独立的排版参数。
+ *
+ * 为什么单独一层、而且放在最后：
+ *   1) 汉字与蒙文在同一个 DOM 里混排，靠"一个字体栈"是分不开的：
+ *      字体栈只能整段生效，而蒙文块是竖排 inline-block，必须单独接管。
+ *   2) 组件里的 <style scoped> 是运行时注入的，位置在静态 CSS 之后；
+ *      这层用 !important + 元素选择器加压，才压得住它们写死的字号/行高。
+ *   3) 皮肤层（skins.css）里 98 / XP / Win11 会换掉整站的拉丁字体 ——
+ *      这里不改它的规则，只让它读 --font-ui 这个变量，用户选择了字体就覆盖变量。
+ *
+ * 变量分工（都由 stores/settings.ts 的 applyScales 写进 <html>）：
+ *   --font-ui     汉字 + 界面文字（皮肤默认给、用户可选，内联变量优先级最高）
+ *   --zh-weight / --zh-track / --zh-line    汉字：字重 / 字距 / 行距
+ *
+ * 蒙古文的字体、字重、词距、列距不在这里 —— 全部归 styles/mongolian.css。
+ * 蒙文有连写整形的硬约束（字距必须锁 0、只能竖排），和汉字的规则放一起
+ * 必然被误改，所以整块搬走了；这里只留汉字。
+ */
+
+:root {
+  --zh-weight: 400;
+  --zh-track: 0em;
+  --zh-line: 1.75;
+}
+
+
+/* ── 汉字：字重与字距走继承 ─────────────────────────────────────
+   继承的好处是"全站生效"而不破按钮/图标：它们自己写的 font-weight: 600
+   之类的直接声明仍然赢，版式不会因为调字重而错位。 */
+html body {
+  font-weight: var(--zh-weight);
+  letter-spacing: var(--zh-track);
+}
+
+/* ── 汉字：行距只接管"成段的正文" ──────────────────────────────
+   这些类原来各自写死 1.5–1.9，不列出来滑杆就推不动它们。
+   刻意不包含按钮、标题、标签、图标 —— 那些地方的行高是为了对齐做的。
+   也不包含 .entry__meaning--runs：那是装着竖排蒙文块的横向容器，
+   改它的行高会连带改蒙文的列距，蒙文自己有 --mn-col。 */
+html body .entry__meaning,
+html body .entry__note,
+html body .detail__zh,
+html body .detail__source,
+html body .panel__note,
+html body .set-card__note,
+html body .row__hint,
+html body .book__desc,
+html body .book__meta,
+html body .card__meaning,
+html body .card__note,
+html body .card__cloze,
+html body .word-popup__line,
+html body .placeholder__note,
+html body .pub-card__desc,
+html body .pub-card__meaning,
+html body .pub-card__note,
+html body .pub__note,
+html body .gr-ex__zh,
+html body .gr-ex__note,
+html body .gr-item__body,
+html body .gr-nav__note,
+html body .review-item__desc,
+html body .review-item__meaning,
+html body .review-item__note,
+html body .share-detail__zh,
+html body .share-entry__meaning,
+html body .wcard__zh {
+  line-height: var(--zh-line) !important;
+}
+
+/* ── 蒙古文 ──────────────────────────────────────────────────────
+   已整块搬到 styles/mongolian.css：蒙文的字体、字重、词距、列距和
+   竖排/整形规则必须在同一个文件里，否则"锁字距"这种硬约束很容易在
+   改汉字行距时被顺手覆盖掉。 */
+

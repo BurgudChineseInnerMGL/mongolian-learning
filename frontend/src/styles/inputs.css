@@ -1,0 +1,145 @@
+/**
+ * 输入方向层（P4.11）—— 所有文字输入框的横排 / 竖排。
+ *
+ * 分工：
+ *   composables/useInputDir.ts  决定"这个框该横还是竖"（全局默认 + 单框覆盖），
+ *                               把结果写成 data-dir="h|v"，并管那个悬浮切换钮。
+ *   这个文件                     只管"竖排长什么样"：书写模式、字体、尺寸。
+ *
+ * 为什么尺寸要用 --dir-h 这个变量、而不是直接写 height：
+ *   组件里大量 scoped 样式给 textarea 定了 height / min-height（有的还带 !important），
+ *   这里必须用 !important 才压得住。但一旦用 !important，就没法再用内联 height 微调了
+ *   （内联样式不带 !important 会输给带 !important 的规则）。所以改成：
+ *   JS 在框上写 --dir-h，CSS 用 var(--dir-h) 读 —— 两层都能调，且不会互相打架。
+ *
+ * 竖排的两个方向语义（和蒙文正文那套一致）：
+ *   inline 轴 = 从上到下（一行有多长）
+ *   block  轴 = 从左到右（写完一列往右挪）
+ *   所以竖排输入框的 height = "一列能写多长"，width = "能容下几列"。
+ *   单行 input 给一根 3.2em 宽的竖列；textarea 给满宽，让它自己往右折列。
+ */
+
+/* ── 竖排本体 ───────────────────────────────────────────────
+   writing-mode 必须 !important：组件里那套 scoped 规则（.wb-input[data-v-xxx]）
+   和静态层的特异度一样都是 0,2,0，而 scoped 样式是运行时注入的、排在后面，
+   不加 !important 就会被它们按顺序压回 horizontal-tb（这是实测踩到的坑）。 */
+.dir-input[data-dir='v'] {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  /* 字体走蒙文那套：蒙文字形必须由支持竖排整形的字体来画。
+     汉字会从这个栈回退到雅黑 / 苹方，竖排时自动保持正立。 */
+  font-family: var(--font-mn);
+  /* 蒙文字母是连写的，字距必须是 0；行高在竖排里表示列距，给紧一点更像正文 */
+  letter-spacing: normal !important;
+  word-spacing: var(--mn-word, 0em);
+  line-height: 1.25;
+  text-align: start;
+  /* 竖排时 resize 手柄拖的是"列数"，留着手动调 */
+  resize: both;
+}
+
+textarea.dir-input[data-dir='v'] {
+  height: var(--dir-h, 13rem) !important;
+  /* 竖排的宽度 = 能容下几列。满宽会让框里大半是空白，
+     所以默认收到 12rem（约 3–4 列）；单个词那种框可以用 --dir-w 再收窄。 */
+  width: var(--dir-w, min(100%, 12rem)) !important;
+  min-height: 6rem !important;
+}
+
+input.dir-input[data-dir='v'] {
+  height: var(--dir-h, 9.5rem) !important;
+  width: 3.2em !important;
+  min-width: 3.2em !important;
+  /* 表单里 input 常是 flex:1，竖排后必须让它缩回一根列宽，否则会被拉成整行 */
+  flex: none !important;
+}
+
+/* ── 横排：把"组件写死竖排"的框掰回来 ─────────────────────────
+   词条弹窗里的 .wb-vtextarea、蒙文输入框在全局层被钉成 vertical-lr !important
+   （mongolian.css），组件自己也有竖排声明。用户点了切换钮说要横排，就得赢 ——
+   这里用同样的 !important + 更高的特异度（两个类）压回去。
+   只改书写模式，不动尺寸：尺寸让组件原来的横排样式继续管。 */
+.dir-input[data-dir='h'] {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  letter-spacing: inherit;
+}
+
+/* 竖排在框里是从上往下写，光标贴顶才不显得"空" */
+.dir-input[data-dir='v']::placeholder {
+  text-align: start;
+  opacity: 0.7;
+}
+
+/* ── 切换钮（聚焦时出现在框右上角）────────────────────────────
+   用 position: fixed 而不是 absolute：弹窗里普遍有 overflow: hidden / auto，
+   absolute 会被裁掉；fixed 相对视口定位，坐标由 useInputDir 按 rect 算。 */
+.dir-toggle {
+  position: fixed;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 21px;
+  padding: 0 6px;
+  border: 1px solid rgb(88 204 2 / 0.45);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.96);
+  color: #4b7d1e;
+  font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 5px rgb(24 48 12 / 0.16);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+.dir-toggle:hover {
+  background: #f2fbe8;
+  border-color: var(--brand-accent-lift, #a5ed6e);
+  transform: translateY(-1px);
+}
+.dir-toggle:active {
+  transform: translateY(0);
+}
+.dir-toggle__icon {
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* 框里已经出现蒙文、但方向还是横排 —— 提示"建议切竖排"。
+   不自动切：打字中途改书写模式会让光标位置和布局一起跳，反而打断输入。 */
+.dir-toggle.is-suggest {
+  border-color: #f0a020;
+  color: #a56400;
+  background: #fff8e6;
+  animation: dir-suggest 1.6s ease-in-out infinite;
+}
+@keyframes dir-suggest {
+  0%,
+  100% {
+    box-shadow: 0 1px 5px rgb(240 160 32 / 0.25);
+  }
+  50% {
+    box-shadow: 0 1px 9px rgb(240 160 32 / 0.55);
+  }
+}
+
+/* 深色底（Win98 / XP 的标题栏里）也能看清 —— 这两套皮肤的输入框是米色/白色，
+   按钮跟着用浅底就够，不改色。这里只处理"输入框被禁用"时按钮别挡视线的情况。 */
+.dir-toggle[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dir-toggle,
+  .dir-toggle.is-suggest {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,242 @@
+/**
+ * 界面语言层（P4.13）—— 只放"语言相关"的排版修正，不换配色、不动布局结构。
+ *
+ * 为什么需要单独一层：
+ *   · mongolian.css 把每个 .mn-run 按 --mn-scale（默认 1.3）放大 —— 那是给
+ *     词条、例句这类**内容**用的；按钮标题、表头、筛选项如果也 ×1.3，
+ *     一行会被撑成两行。所以界面骨架里的蒙文要退回 1×。
+ *   · 传统蒙古文一律竖排（从上到下成列、列从左到右）。竖排块在 flex 行里
+ *     默认按 baseline 对齐，顶部常被裁掉几个像素；这里统一改成中线对齐。
+ *   · 导航是从上往下一列项，蒙文标签竖排后单项会变高 —— 收紧字号和内边距，
+ *     让 10 个板块仍然塞得进一屏（列表本来就可滚，见 MainView 的 .side-nav__list）。
+ *
+ * 顺序：必须在 mongolian.css / inputs.css **之后**加载（main.ts 里排在最后），
+ * 否则同优先级的 writing-mode / zoom 会被它们压回去。
+ */
+
+/* ── ① 界面骨架：不参与内容缩放，并且字号给一个下限 ─────────────
+   只对"控件 / 标题 / 表头"这类骨架文案放大；词条、卡片、统计块里的蒙文
+   保持它自己的字号（那些地方已经有 --mn-scale 和容器尺寸约束，再抬会撑破）。 */
+html[data-locale='mn'] :is(.side-nav, .panel__head, .panel__lead, .panel__note, .adm, .adm-nav, .auth-card, .home-split, .share, button, label, th, .field, .row, .scope-row, .panel__tools) .mn-run {
+  zoom: 1 !important;
+  font-size: max(1rem, 1em);
+}
+
+/* ── ② 竖排块的对齐与行高 ────────────────────────────────────── */
+html[data-locale='mn'] .mn-run {
+  /* 竖排时"行高"其实是列与列的间距：1.15 让相邻两列不粘在一起 */
+  line-height: 1.16 !important;
+  vertical-align: middle;
+
+}
+
+/* ── ③ 导航：竖排蒙文的"高度"就是字数 ─────────────────────────
+   10 个板块单列排会超过一屏（每个词 4–8 字 ≈ 60–110px）。
+   这里改成两栏：多栏布局的流方向是"从上往下、再从左到右"，
+   和竖排的阅读方向一致，也省下一半高度。 */
+html[data-locale='mn'] .side-nav__list {
+  display: block !important;
+  columns: 2;
+  column-gap: 0.3rem;
+}
+html[data-locale='mn'] .side-nav__list > li {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 0.3rem;
+}
+html[data-locale='mn'] .side-nav__label {
+  font-size: 1.05rem !important;
+  letter-spacing: 0 !important;
+  /* 上一版为了中文可读写死了 horizontal-tb —— 这里保留给非蒙文段，
+     真正的蒙文段由 .mn-run 自己的 vertical-lr 接管 */
+  writing-mode: horizontal-tb;
+}
+html[data-locale='mn'] .side-nav__label .mn-run {
+  max-height: 11rem;
+}
+html[data-locale='mn'] .side-nav__item {
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-height: 0 !important;
+  padding: 0.35rem 0.4rem !important;
+}
+/* 蒙文界面下那行拉丁小字是重复信息，去掉腾出宽度 */
+html[data-locale='mn'] .side-nav__en {
+  display: none;
+}
+
+/* 横排导航（贴顶）时项是横着排的：竖排标签会把整条栏撑高，
+   这里给一个上限，超出就内部滚动 */
+html[data-locale='mn'] .side-nav.is-horizontal .side-nav__list {
+  display: flex !important;
+  columns: auto;
+  max-height: 4.2rem;
+  overflow-y: auto;
+}
+html[data-locale='mn'] .side-nav.is-horizontal .side-nav__label .mn-run {
+  max-height: 3.4rem;
+}
+
+/* ── ④ 按钮里的竖排标签：图标和文字按中线排，不按基线 ────────── */
+html[data-locale='mn'] :is(button, a, label) > .mn-run {
+  vertical-align: middle;
+}
+
+/* ── ⑤ 表格：竖排表头会让行高变大，行内竖排文字限高 ───────────── */
+html[data-locale='mn'] th .mn-run {
+  max-height: 7rem;
+}
+
+/* ── ⑥ 语言切换器自己不参与任何语言排版（它是控件）───────────── */
+html[data-locale='mn'] .langsw .mn-run {
+  writing-mode: horizontal-tb !important;
+}
+
+/* ── ⑦ 竖排标签会把按钮/行撑高：允许容器长高，而不是把字裁掉 ─────
+   实测（.verify/_mnMeasure.mjs）：不少按钮定死了 height，蒙文竖排块
+   比按钮高 8–20px，直接被 overflow 裁掉顶上那一截。 */
+html[data-locale='mn'] button {
+  height: auto !important;
+  min-height: 1.9rem;
+}
+html[data-locale='mn'] button:has(.mn-run) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+/* 窄控件（表格里的操作按钮、标签）最多占 4 列左右，再长就换列 */
+html[data-locale='mn'] :is(button, a, th, .field__key, .side-nav__label, .adm-nav__zh, .ai-field__k) .mn-run {
+  max-height: 4.4rem;
+}
+
+/* 表头竖排后行高要跟着长，否则下一行压上来 */
+html[data-locale='mn'] th {
+  vertical-align: bottom;
+}
+html[data-locale='mn'] tbody tr {
+  height: auto;
+}
+
+html[data-locale='mn'] .side-nav__no {
+  align-self: flex-start;
+}
+
+/* ── ⑧ 英文界面：导航项比中文长，给省略号而不是直接裁掉 ─────────── */
+html[data-locale='en'] .side-nav__label {
+  font-size: 0.9rem !important;
+  letter-spacing: 0.02em !important;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 英文界面下那行拉丁小字就是重复信息（Study / STUDY），去掉 */
+html[data-locale='en'] .side-nav__en {
+  display: none;
+}
+html[data-locale='en'] .side-nav__item {
+  grid-template-columns: 1.7rem minmax(0, 1fr);
+}
+
+/* ── ⑨ 蒙文界面：只显示蒙文，不并列拉丁/中文副标题 ─────────────
+   这些是装饰性的第二语言标签（STUDY / LIBRARY / MONGOLIAN WORDS / OVERVIEW），
+   中文界面里用来点题；切到蒙文后它们既重复又占位置。 */
+html[data-locale='mn'] :is(.panel__en, .adm-nav__en, .auth-brand__en, .enter-btn__mn, .side-nav__en) {
+  display: none !important;
+}
+
+/* ── ⑩ 学习面板的统计块：原来是"整块竖排、条目排成列" ─────────────
+   那套设计是按中文短标签做的（每个标签 4 个字）。换成蒙文后一个标签
+   8–12 个字母，竖排高度翻倍，卡片会被撑破、数字和标签对不上。
+   mn 下改回"一行一条"：竖排标签 + 横排数字，行高随内容长。 */
+html[data-locale='mn'] :is(.stats, .lines) {
+  writing-mode: horizontal-tb !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.6rem 1rem;
+}
+html[data-locale='mn'] :is(.stat, .line) {
+  writing-mode: horizontal-tb !important;
+  display: inline-flex !important;
+  /* 数字按顶边对齐：标签长短不一，居中会让数字上下乱跳 */
+  align-items: flex-start;
+  gap: 0.55rem;
+  inline-size: auto !important;
+  block-size: auto !important;
+  border-right: 0 !important;
+  border-bottom: 1px dashed rgb(88 204 2 / 0.18);
+  padding: 0.5rem 0.7rem;
+}
+html[data-locale='mn'] :is(.stat__num, .line__val) {
+  writing-mode: horizontal-tb !important;
+}
+
+/* ── ⑩ 学习面板的统计块：原来是"整块竖排、条目排成列" ─────────────
+   那套设计是按中文短标签做的（每个标签 4 个字）。换成蒙文后一个标签
+   8–12 个字母，竖排高度翻倍，卡片会被撑破、数字和标签对不上。
+   mn 下改回"一行一条"：竖排标签 + 横排数字，行高随内容长。 */
+html[data-locale='mn'] :is(.stats, .lines) {
+  writing-mode: horizontal-tb !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.6rem 1rem;
+}
+html[data-locale='mn'] :is(.stat, .line) {
+  writing-mode: horizontal-tb !important;
+  display: inline-flex !important;
+  /* 数字按顶边对齐：标签长短不一，居中会让数字上下乱跳 */
+  align-items: flex-start;
+  gap: 0.55rem;
+  inline-size: auto !important;
+  block-size: auto !important;
+  border-right: 0 !important;
+  border-bottom: 1px dashed rgb(88 204 2 / 0.18);
+  padding: 0.5rem 0.7rem;
+}
+html[data-locale='mn'] :is(.stat__num, .line__val) {
+  writing-mode: horizontal-tb !important;
+}
+
+/* ── ⑪ 长段说明：竖排的"行"就是"列" ───────────────────────────
+   之前给 .mn-run 限高 + inline-block，整段被拆成一堆小列、每列还按
+   中线对齐，看起来像散落的纸片。改成**块级**竖排：列从容器左上角起、
+   从左往右排，列高一致，写满一列才折到下一列。 */
+html[data-locale='mn'] :is([class$='__note'], [class*='__note '], .panel__lead, .adm-lead, .ocr__hint) .mn-run {
+  /* 列长设上限、高度自适应：短句就是普通一列，长句到 10rem 自动折下一列。
+     inline-block 让多段文字并排（而不是各占一整行、中间空一大片）。 */
+  display: inline-block;
+  height: auto;
+  max-height: 10rem;
+  width: auto;
+  vertical-align: top;
+  margin: 0 0.55rem 0.35rem 0;
+  text-align: start;
+  line-height: 1.3 !important;
+}
+
+/* ── ⑫ 单词卡：卡片高度是按中文词长定的（13rem） ─────────────
+   蒙文竖排后一个词能占十几列，13rem 装不下就会压到下面的提示行。
+   mn 下把舞台加高、字号收一点，长词仍可滚动。 */
+html[data-locale='mn'] .wcard__stage {
+  height: 17rem;
+}
+html[data-locale='mn'] .wcard__word {
+  font-size: 1.35rem;
+}
+
+/* ── ⑬ 界面里的蒙文：词距收紧一点 ─────────────────────────────
+   内容区用 0.3em 的词距（词条之间要喘气），但按钮、导航、说明文字
+   只有几个词，用同样的词距会显得字在飘。界面骨架单独收到 0.12em。 */
+html[data-locale='mn'] :is(.side-nav, .panel__head, button, label, .scope-row, .stat, .line, .adm, .adm-nav, .panel__lead, [class$='__note'], [class*='__note ']) .mn-run {
+  word-spacing: 0.12em !important;
+}
+
+/* ── ⑬ 界面里的蒙文：词距收紧一点 ─────────────────────────────
+   内容区用 0.3em 的词距（词条之间要喘气），但按钮、导航、说明文字
+   只有几个词，用同样的词距会显得字在飘。界面骨架单独收到 0.12em。 */
+html[data-locale='mn'] :is(.side-nav, .panel__head, button, label, .scope-row, .stat, .line, .adm, .adm-nav, .panel__lead, [class$='__note'], [class*='__note ']) .mn-run {
+  word-spacing: 0.12em !important;
+}

@@ -1,0 +1,113 @@
+/**
+ * overrides.css —— 在 full.css 之后加载，只做用户点名的局部排版调整。
+ * full.css 保持与模板逐字一致；所有改动集中在这里，便于回退。
+ *
+ * ① 个人记录行：四个数据项拆成四列（同一行），顶部对齐，文字竖排。
+ *    每项内部 label + 数值横排并列（竖排文字下的"并列"即视觉左右相邻），
+ *    整行从左到右 = 4 列，四列上边缘对齐。
+ */
+#panel-1 .personal-lines {
+  display: grid !important;
+  grid-template-columns: repeat(4, max-content) !important;
+  grid-auto-rows: min-content !important;
+  align-items: start !important;
+  justify-content: start !important;
+  column-gap: 18px !important;
+  row-gap: 8px !important;
+  width: 100% !important;
+  flex-wrap: nowrap !important;
+  writing-mode: horizontal-tb !important;
+}
+#panel-1 .personal-lines .line {
+  flex: none !important;
+  min-width: 0 !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  writing-mode: horizontal-tb !important;
+}
+#panel-1 .personal-lines .line__key,
+#panel-1 .personal-lines .line__val {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  display: block !important;
+  flex: none !important;
+  height: auto !important;
+  max-height: 7rem !important;
+  white-space: nowrap !important;
+  line-height: 1.15 !important;
+  font-size: 0.78rem !important;
+}
+#panel-1 .personal-lines .line__key {
+  color: var(--ink-faint) !important;
+}
+#panel-1 .personal-lines .line__val {
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+
+/* ② 按钮映射用到的浮层：toast / 弹窗 / 查词候选 / 笔记本列表 / 移动端抽屉 */
+.mn-toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 12px);
+  max-width: min(90vw, 420px); padding: 10px 16px; border-radius: 12px;
+  background: #1f2d3d; color: #fff; font-size: 0.82rem; line-height: 1.5;
+  box-shadow: 0 10px 30px #0c1a2a33; opacity: 0; pointer-events: none;
+  transition: opacity .18s, transform .18s; z-index: 90; text-align: center;
+}
+.mn-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+.mn-modal { position: fixed; inset: 0; background: #0c1a2a4d; display: none; z-index: 95; padding: 24px; }
+.mn-modal.is-on { display: grid; place-items: center; }
+.mn-modal__box {
+  position: relative; width: min(560px, 92vw); max-height: 80vh; overflow: auto;
+  background: #fff; border-radius: 16px; padding: 22px 24px;
+  box-shadow: 0 24px 60px #0c1a2a33;
+}
+.mn-modal__x {
+  position: absolute; top: 8px; right: 10px; width: 30px; height: 30px;
+  border: 0; background: transparent; font-size: 1.2rem; color: var(--ink-soft); cursor: pointer;
+}
+.mn-modal__title { margin: 0 0 12px; font-size: 1rem; color: var(--ink); }
+.mn-modal__body { font-size: 0.84rem; line-height: 1.7; color: var(--ink-soft); }
+.mn-modal__body p { margin: 0 0 10px; }
+.mn-modal__note { color: var(--ink-faint); font-size: 0.78rem; }
+.mn-modal__body a { color: var(--green-deep); }
+.mn-qr { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 14px 6px 0; }
+.mn-qr img { width: 132px; height: 132px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.mn-qr span { font-size: 0.72rem; color: var(--ink-faint); }
+.mn-kv { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.mn-kv b { font-weight: 600; color: var(--ink); text-align: right; word-break: break-all; }
+.mn-ocr { white-space: pre-wrap; font-family: var(--font-mn, inherit); font-size: 0.86rem; }
+
+.bw-hits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bw-hit {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px;
+  padding: 3px 10px; font-size: 0.76rem; color: var(--ink-soft); cursor: pointer;
+}
+.bw-hit.is-on { background: var(--green); border-color: var(--green); color: #fff; }
+
+#panel-7 .nb-list { margin-top: 10px; }
+
+@media (max-width: 640px) {
+  .side-nav.is-open {
+    display: flex; position: fixed; inset: 0 auto 0 0; height: 100vh;
+    width: 250px; z-index: 80; box-shadow: 0 0 40px #0c1a2a55;
+  }
+}
+
+/* ③ 皮肤：只换主色，版式不动 */
+html[data-skin='win11'] { --green: #0f6cbd; --green-deep: #0b5394; --green-ink: #0a3f70; }
+html[data-skin='win98'] { --green: #008080; --green-deep: #006666; --green-ink: #004d4d; }
+html[data-skin='winxp'] { --green: #245edb; --green-deep: #1b47a8; --green-ink: #153a86; }
+
+/* ④ 语法条目展开后的正文：竖排环境下按列排 */
+#panel-6 .gr-item__body { flex-direction: column; gap: 8px; }
+#panel-6 .gr-item__body .gr-item__note { margin: 0; font-size: 0.8rem; line-height: 1.7; color: var(--ink-soft); }

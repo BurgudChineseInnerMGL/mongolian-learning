@@ -1,0 +1,18 @@
+{
+  "name": "mongolian-learning-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "背单词应用的后端：零依赖（node:http + node:sqlite + node:crypto）",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "reset-db": "node src/reset.mjs"
+  },
+  "dependencies": {
+    "tesseract.js": "^7.0.0"
+  }
+}

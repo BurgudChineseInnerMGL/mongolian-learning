@@ -1,0 +1,2498 @@
+/**
+ * mongol-ui.css —— 由 scripts/build-mongol-ui-css.mjs 从参考模板 full.css 自动生成。
+ * !!! 请勿手改：改模板后重新运行生成脚本 !!!
+ *
+ * 视觉 1:1 对齐 mongol-ui-template/template/full.html：
+ *   · 所有声明值与模板 full.css 逐字一致，只改字体路径（同字节字体）。
+ *   · 每条规则加 html[data-locale='mn'] 前缀 + !important —— 只在蒙古文界面生效，
+ *     中文 / 英文界面、原有交互与业务数据完全不受影响。
+ */
+
+/* ═══════════ 基底：先抹掉本站排版层 / 皮肤层漏进来的字重与行高 ══════════
+   模板只声明了它自己要的字体（font 简写），其余靠浏览器默认（400 / normal）。
+   但本站 typography.css 给 body 设了字重与行高、i18n.css 给若干骨架类加了字距，
+   这些会从模板没写到的地方漏出来 —— 实测整页比模板"重"一号（500/800、行高 24px）。
+   这里把模板未声明的容器类按模板的实际取值（400 / normal）压回去；
+   模板自己声明过的值在文件后面，同样 !important 且选择器权重更高，仍然赢。 */
+html[data-locale='mn'] .panel,
+html[data-locale='mn'] .panel__head,
+html[data-locale='mn'] .panel__body,
+html[data-locale='mn'] .panel__cols,
+html[data-locale='mn'] .panel__col,
+html[data-locale='mn'] .panel__lead,
+html[data-locale='mn'] .panel__note,
+html[data-locale='mn'] .hr,
+html[data-locale='mn'] .hr__item,
+html[data-locale='mn'] .hr__name,
+html[data-locale='mn'] .hr__meta,
+html[data-locale='mn'] .stats,
+html[data-locale='mn'] .stat,
+html[data-locale='mn'] .side-nav,
+html[data-locale='mn'] .side-nav__item,
+html[data-locale='mn'] .content,
+html[data-locale='mn'] .track,
+html[data-locale='mn'] .m-bar {
+  font-weight: 400 !important;
+  line-height: normal !important;
+  letter-spacing: normal !important;
+}
+
+/* 标题与按钮：模板只写了字号/配色，字重靠元素默认值（h2 = 700、button = 400）。 */
+html[data-locale='mn'] .panel__title { font-weight: 700 !important; letter-spacing: normal !important; }
+html[data-locale='mn'] .panel__fs { font-weight: 400 !important; letter-spacing: normal !important; }
+
+/* 今日任务三张卡：模板里数字直接落在卡片上（无白色胶囊底、无描边阴影），
+   本站 readability.css 给数值加了圆角白底，这里按模板去掉。 */
+html[data-locale='mn'] .stats {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-locale='mn'] .stat { box-shadow: none !important; }
+html[data-locale='mn'] .stat__num {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  letter-spacing: normal !important;
+  line-height: normal !important;
+}
+html[data-locale='mn'] .stat__key { letter-spacing: normal !important; }
+
+/* 资源卡里的标签/名字：模板没有描边，按钮留浏览器默认内边距。 */
+html[data-locale='mn'] .hr__tag { border: 0 !important; }
+html[data-locale='mn'] .hr__name { padding: 0.375rem 0.0625rem !important; }
+
+/* 蒙文专用字族：都指向同一份 Noto Sans Mongolian（OFL 授权，见 src/assets/fonts/）。
+   保留旧的家族名是因为 --font-mn 在皮肤与内联样式里被多处引用。 */
+@font-face {
+  font-family: "Mongolian Baiti Replica";
+  src: url("../assets/fonts/NotoSansMongolian-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mongolian White Replica";
+  src: url("../assets/fonts/NotoSansMongolian-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+html[data-locale='mn'] {--font-mn:"Noto Sans Mongolian", "Mongolian Baiti Replica", "Mongolian Baiti", "Mongolian White Replica",
+             -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif !important;
+--mn-word:.3em !important;
+--mn-col:1.4 !important;
+--mn-fs-1:1rem !important;
+--mn-fs-2:1.2rem !important;
+--mn-fs-3:1.6rem !important;
+--green:#58cc02 !important;
+--green-deep:#46a302 !important;
+--green-ink:#3f8f02 !important;
+--ink:#24313f !important;
+--ink-soft:#5a6b7d !important;
+--ink-faint:#8a97a5 !important;
+--line:#e3eaf2 !important;
+--aero-alpha:.9 !important;
+--sidebar-w:11rem !important;}
+html[data-locale='mn'] *, html[data-locale='mn'] *::before, html[data-locale='mn'] *::after {box-sizing:border-box !important;}
+html[data-locale='mn'], html[data-locale='mn'] body {height:100% !important;
+margin:0 !important;
+padding:0 !important;}
+html[data-locale='mn'] {font-size:1rem !important;}
+html[data-locale='mn'] body {font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif !important;
+color:var(--ink) !important;
+overflow:hidden !important;
+background:#eaf1f7 !important;
+-webkit-font-smoothing:antialiased !important;}
+html[data-locale='mn'] button, html[data-locale='mn'] input, html[data-locale='mn'] textarea {font-family:inherit !important;}
+html[data-locale='mn'] button {cursor:pointer !important;}
+html[data-locale='mn'] a {color:inherit !important;
+text-decoration:none !important;}
+html[data-locale='mn'] ul, html[data-locale='mn'] ol {list-style:none !important;
+margin:0 !important;
+padding:0 !important;}
+html[data-locale='mn'] .mn-run.mn-run {font-family: var(--font-mn) !important;
+font-weight: 400 !important;
+writing-mode: vertical-lr !important;
+text-orientation: mixed !important;
+-webkit-text-orientation: mixed !important;
+word-spacing: var(--mn-word) !important;
+line-height: var(--mn-col) !important;
+letter-spacing: normal !important;
+white-space:nowrap !important;}
+html[data-locale='mn'] .mn-fs-1.mn-fs-1 {font-size:var(--mn-fs-1) !important;}
+html[data-locale='mn'] .mn-fs-2.mn-fs-2 {font-size:var(--mn-fs-2) !important;}
+html[data-locale='mn'] .mn-fs-3.mn-fs-3 {font-size:var(--mn-fs-3) !important;}
+html[data-locale='mn'] .wcard__mn.wcard__mn, html[data-locale='mn'] .detail__mn.detail__mn, html[data-locale='mn'] .entry__mn.entry__mn, html[data-locale='mn'] .gr-ex__mn.gr-ex__mn {font-family:var(--font-mn) !important;
+writing-mode:vertical-lr !important;
+text-orientation:mixed !important;
+-webkit-text-orientation:mixed !important;
+word-spacing:var(--mn-word) !important;
+line-height:var(--mn-col) !important;
+letter-spacing:normal !important;
+zoom:1.3 !important;}
+html[data-locale='mn'] .detail__mn.detail__mn {font-size:var(--mn-fs-3) !important;}
+html[data-locale='mn'] .wcard__mn.wcard__mn, html[data-locale='mn'] .entry__mn.entry__mn {font-size:var(--mn-fs-2) !important;
+max-height:9rem !important;}
+html[data-locale='mn'] .gr-ex__mn.gr-ex__mn {max-height:12rem !important;}
+html[data-locale='mn'] .page-bg.page-bg {position:fixed !important;
+inset:0 !important;
+z-index:0 !important;
+pointer-events:none !important;
+background:radial-gradient(56.25rem 38.75rem at 6% 8%, #c9e6ff 0%, transparent 60%),
+    radial-gradient(51.25rem 38.75rem at 32% 92%, #cff2d9 0%, transparent 60%),
+    radial-gradient(55rem 37.5rem at 70% 12%, #e7dcff 0%, transparent 60%),
+    radial-gradient(51.25rem 40rem at 96% 88%, #ffe4cf 0%, transparent 60%),
+    linear-gradient(135deg, #eaf3fb 0%, #eef6ec 55%, #f6f0ea 100%) !important;}
+html[data-locale='mn'] .page-scrim.page-scrim {position:fixed !important;
+inset:0 !important;
+z-index:1 !important;
+pointer-events:none !important;
+background:transparent !important;}
+html[data-locale='mn'] .app-shell.app-shell {position:relative !important;
+z-index:2 !important;
+display:grid !important;
+grid-template-columns:var(--sidebar-w) 1fr !important;
+grid-template-rows:1fr auto !important;
+height:100vh !important;
+overflow:hidden !important;}
+html[data-locale='mn'] .main-flex.main-flex {grid-column:2 !important;
+grid-row:1 !important;
+min-width:0 !important;
+min-height:0 !important;
+display:flex !important;
+flex-direction:column !important;}
+html[data-locale='mn'] .m-bar.m-bar {display:none !important;
+align-items:center !important;
+gap:0.625rem !important;
+height:2.75rem !important;
+padding:0 0.75rem !important;}
+html[data-locale='mn'] .m-bar__btn.m-bar__btn {border:0 !important;
+background:transparent !important;}
+html[data-locale='mn'] .m-bar__burger.m-bar__burger, html[data-locale='mn'] .m-bar__burger.m-bar__burger::before, html[data-locale='mn'] .m-bar__burger.m-bar__burger::after {content:"" !important;
+display:block !important;
+width:1.125rem !important;
+height:0.125rem !important;
+background:var(--ink) !important;
+position:relative !important;}
+html[data-locale='mn'] .m-bar__burger.m-bar__burger::before {position:absolute !important;
+top:-0.375rem !important;}
+html[data-locale='mn'] .m-bar__burger.m-bar__burger::after {position:absolute !important;
+top:0.375rem !important;}
+html[data-locale='mn'] .m-bar__title.m-bar__title {font-weight:700 !important;
+color:var(--ink) !important;}
+html[data-locale='mn'] .side-nav.side-nav {grid-column:1 !important;
+grid-row:1 / 3 !important;
+width:var(--sidebar-w) !important;
+height:100vh !important;
+display:flex !important;
+flex-direction:column !important;
+gap:0.625rem !important;
+padding:0.875rem 0.625rem !important;
+overflow-y:auto !important;
+background: rgba(255, 255, 255, .78) !important;
+-webkit-backdrop-filter:blur(1.375rem) saturate(1.4) !important;
+backdrop-filter:blur(1.375rem) saturate(1.4) !important;
+border-right:0.125rem solid #e8eef5 !important;
+box-shadow:0.125rem 0 1.125rem #182d4e12 !important;
+z-index:20 !important;}
+html[data-locale='mn'] .side-nav__tools.side-nav__tools {display:flex !important;
+gap:0.375rem !important;}
+html[data-locale='mn'] .side-nav__tool.side-nav__tool {flex:1 !important;
+height:1.875rem !important;
+border-radius:0.5rem !important;
+border:0.0625rem solid var(--line) !important;
+background:#ffffffb8 !important;
+color:var(--ink-soft) !important;
+display:grid !important;
+place-items:center !important;
+font-size:.9rem !important;}
+html[data-locale='mn'] .side-nav__user.side-nav__user {display:flex !important;
+align-items:center !important;
+justify-content:space-between !important;
+gap:0.375rem !important;
+padding-bottom:0.625rem !important;
+border-bottom:0.0625rem solid var(--line) !important;}
+html[data-locale='mn'] .side-nav__user-row.side-nav__user-row {display:flex !important;
+align-items:center !important;
+gap:0.5rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .auto-avatar.auto-avatar {flex:0 0 1.75rem !important;
+width:1.75rem !important;
+height:1.75rem !important;
+border-radius:50% !important;
+display:grid !important;
+place-items:center !important;
+background:linear-gradient(135deg, #7b5cff, #5a8cff) !important;
+color:#fff !important;
+font-size:.8rem !important;
+font-weight:700 !important;}
+html[data-locale='mn'] .auto-avatar--stripe.auto-avatar--stripe {position:relative !important;
+overflow:hidden !important;}
+html[data-locale='mn'] .side-nav__user-name.side-nav__user-name {font-size:.86rem !important;
+font-weight:700 !important;
+white-space:nowrap !important;
+overflow:hidden !important;
+text-overflow:ellipsis !important;}
+html[data-locale='mn'] .side-nav__logout.side-nav__logout {border:0.0625rem solid #3b8a0459 !important;
+border-radius:0.5rem !important;
+background:transparent !important;
+color:var(--green-ink) !important;
+padding:0.25rem 0.375rem !important;}
+html[data-locale='mn'] .side-nav__logout.side-nav__logout .mn-run {font-size:.8rem !important;}
+html[data-locale='mn'] .side-nav__list.side-nav__list {display:grid !important;
+grid-template-columns:repeat(3, minmax(0, 1fr)) !important;
+grid-auto-rows:min-content !important;
+align-content:start !important;
+gap:0.5rem 0.25rem !important;
+flex:1 1 auto !important;
+min-height:0 !important;
+overflow-y:auto !important;
+overflow-x:hidden !important;}
+html[data-locale='mn'] .side-nav__list.side-nav__list::-webkit-scrollbar {width:0.25rem !important;}
+html[data-locale='mn'] .side-nav__list.side-nav__list::-webkit-scrollbar-thumb {background:#cbd9e6 !important;
+border-radius:0.25rem !important;}
+html[data-locale='mn'] .side-nav__item.side-nav__item {width:100% !important;
+writing-mode:vertical-lr !important;
+text-orientation:mixed !important;
+-webkit-text-orientation:mixed !important;
+white-space:nowrap !important;
+display:block !important;
+padding:0.5rem 0.25rem !important;
+border-radius:0.625rem !important;
+border:0.0625rem solid transparent !important;
+background:transparent !important;
+color:var(--ink) !important;
+text-align:left !important;
+transition:background .15s, border-color .15s !important;}
+html[data-locale='mn'] .side-nav__item.side-nav__item:hover {background:#ffffffcc !important;
+border-color:var(--line) !important;}
+html[data-locale='mn'] .side-nav__item.side-nav__item.is-active {color: #35780a !important;
+background: #eaf8dc !important;
+border: 0.125rem solid #a9e07a !important;}
+html[data-locale='mn'] .side-nav__no.side-nav__no {writing-mode:horizontal-tb !important;
+text-orientation:mixed !important;
+display:inline-block !important;
+font:700 .68rem/1.2 ui-monospace, Menlo, Consolas, monospace !important;
+color:var(--ink-faint) !important;
+margin-bottom:0.3125rem !important;}
+html[data-locale='mn'] .side-nav__label.side-nav__label {font-family:var(--font-mn) !important;
+font-size:1rem !important;
+line-height:1.2 !important;
+letter-spacing: 0 !important;}
+html[data-locale='mn'] .side-nav__label.side-nav__label .mn-run {max-height:none !important;}
+html[data-locale='mn'] .side-nav__en.side-nav__en {display:none !important;}
+html[data-locale='mn'] .side-nav__foot.side-nav__foot {border-top:0.0625rem solid var(--line) !important;
+padding-top:0.5rem !important;
+display:flex !important;
+flex-direction:column !important;
+gap:0.375rem !important;}
+html[data-locale='mn'] .side-nav__code.side-nav__code, html[data-locale='mn'] .side-nav__back.side-nav__back {display:flex !important;
+align-items:center !important;
+gap:0.375rem !important;
+border:0.0625rem solid #3b8a0459 !important;
+border-radius:0.5rem !important;
+background:transparent !important;
+color:var(--green-ink) !important;
+padding:0.3125rem 0.5rem !important;
+font-size:.8rem !important;}
+html[data-locale='mn'] .side-nav__code-text.side-nav__code-text .mn-run {max-height:4.4rem !important;
+font-size:.8rem !important;}
+html[data-locale='mn'] .side-nav__hint.side-nav__hint {font-size:.68rem !important;
+color:var(--ink-faint) !important;
+line-height:1.5 !important;}
+html[data-locale='mn'] .side-nav__hint.side-nav__hint .mn-run {font-size:.72rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .langsw.langsw {display:inline-flex !important;
+align-items:stretch !important;
+gap:0.0625rem !important;
+padding:0.125rem !important;
+border-radius:62.4375rem !important;
+border:0.0625rem solid #7896b447 !important;
+background:#ffffffb8 !important;
+-webkit-backdrop-filter:blur(0.5rem) !important;
+backdrop-filter:blur(0.5rem) !important;}
+html[data-locale='mn'] .langsw__btn.langsw__btn {appearance:none !important;
+border:0 !important;
+border-radius:62.4375rem !important;
+min-width:1.9rem !important;
+padding:.3rem .5rem !important;
+font-size:.68rem !important;
+font-weight:600 !important;
+line-height:1 !important;
+color:#5a6b7d !important;
+background:transparent !important;}
+html[data-locale='mn'] .langsw__btn.langsw__btn.is-on {color:#0b2b45 !important;
+background:linear-gradient(#fff, #e8f3fb) !important;
+box-shadow:0 0.0625rem 0.1875rem #182d4e33, inset 0 0 0 0.0625rem #5aa0d273 !important;}
+html[data-locale='mn'] .side-nav__lang.side-nav__lang {align-self:flex-start !important;}
+html[data-locale='mn'] .side-nav__tool.side-nav__tool {width:1.625rem !important;
+height:2.5rem !important;
+font-size:.8rem !important;}
+html[data-locale='mn'] .side-nav__user.side-nav__user {flex-direction:column !important;
+align-items:center !important;
+gap:0.5rem !important;}
+html[data-locale='mn'] .side-nav__user-row.side-nav__user-row {flex-direction:column !important;
+gap:0.375rem !important;}
+html[data-locale='mn'] .side-nav__user-name.side-nav__user-name {writing-mode:vertical-rl !important;
+text-orientation:mixed !important;
+-webkit-text-orientation:mixed !important;
+white-space:normal !important;
+overflow:visible !important;
+text-overflow:clip !important;
+max-height:8rem !important;
+line-height:1.2 !important;
+font-size:.8rem !important;}
+html[data-locale='mn'] .side-nav__code.side-nav__code, html[data-locale='mn'] .side-nav__back.side-nav__back {writing-mode:vertical-lr !important;
+text-orientation:mixed !important;
+-webkit-text-orientation:mixed !important;
+justify-content:flex-start !important;}
+html[data-locale='mn'] .side-nav__hint.side-nav__hint {writing-mode:vertical-rl !important;
+text-orientation:mixed !important;
+-webkit-text-orientation:mixed !important;
+max-height:9rem !important;
+overflow:hidden !important;}
+html[data-locale='mn'] .langsw.langsw.side-nav__lang {flex-direction:column !important;
+align-self:center !important;}
+html[data-locale='mn'] .langsw__btn.langsw__btn {writing-mode:vertical-rl !important;
+text-orientation:mixed !important;
+-webkit-text-orientation:mixed !important;
+min-width:0 !important;
+padding:.5rem .32rem !important;}
+html[data-locale='mn'] .side-nav__head.side-nav__head {display:flex !important;
+flex-direction:row !important;
+align-items:flex-start !important;
+gap:0.375rem !important;}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__tools {flex:0 0 auto !important;
+display:flex !important;
+flex-direction:row !important;
+align-items:stretch !important;
+gap:0.25rem !important;}
+html[data-locale='mn'] .side-nav__tool-pair.side-nav__tool-pair {display:flex !important;
+flex-direction:column !important;
+gap:0.25rem !important;}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__tool {width:1.625rem !important;
+height:2.125rem !important;
+font-size:.82rem !important;}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__tool--logout {align-self:stretch !important;
+height:auto !important;
+width:1.625rem !important;
+background:#f0fbe4 !important;
+border-color:#b6ea86 !important;
+color:var(--green-ink) !important;
+writing-mode:vertical-rl !important;
+text-orientation:mixed !important;
+-webkit-text-orientation:mixed !important;
+padding:0.25rem 0 !important;
+display:grid !important;
+place-items:center !important;}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__tool--logout .mn-run {writing-mode: vertical-rl !important;
+font-size:.62rem !important;
+max-height:5rem !important;}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__user {flex:1 1 auto !important;
+min-width:0 !important;
+flex-direction:row !important;
+align-items:center !important;
+gap:0.375rem !important;
+padding-bottom:0 !important;
+border-bottom:none !important;}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__user-row {flex-direction:row !important;
+align-items:center !important;
+gap:0.3125rem !important;}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__user-name {writing-mode:vertical-rl !important;
+max-height:5rem !important;
+font-size:.72rem !important;}
+html[data-locale='mn'] .side-nav__foot.side-nav__foot {flex-direction:row !important;
+align-items:flex-start !important;
+gap:0.25rem !important;}
+html[data-locale='mn'] .side-nav__code.side-nav__code, html[data-locale='mn'] .side-nav__back.side-nav__back {flex:1 1 0 !important;
+width:auto !important;
+min-width:0 !important;
+justify-content:center !important;
+padding:0.3125rem 0.125rem !important;
+text-align:center !important;}
+html[data-locale='mn'] .side-nav__hint.side-nav__hint {flex:1 1 0 !important;
+min-width:0 !important;
+max-height:11rem !important;
+text-align:center !important;}
+html[data-locale='mn'] .langsw.langsw.side-nav__lang {flex:1 1 0 !important;
+align-self:flex-start !important;
+justify-content:center !important;}
+html[data-locale='mn'] .main-page.main-page {flex:1 1 auto !important;
+min-height:0 !important;
+overflow:hidden !important;}
+html[data-locale='mn'] .content.content {display:flex !important;
+height:100% !important;}
+html[data-locale='mn'] .track.track {display:flex !important;
+flex-direction:row !important;
+align-items:stretch !important;
+height:100% !important;
+width:100% !important;
+gap:1rem !important;
+padding:1rem 1.125rem !important;
+overflow-x:auto !important;
+overflow-y:hidden !important;
+scroll-behavior:smooth !important;
+overscroll-behavior-x:contain !important;
+scrollbar-width:thin !important;
+scrollbar-color:#9fb6cc #dce6f1 !important;
+scroll-snap-type:x mandatory !important;
+scroll-padding-left:1.125rem !important;}
+html[data-locale='mn'] .track.track::-webkit-scrollbar {height:0.625rem !important;}
+html[data-locale='mn'] .track.track::-webkit-scrollbar-track {background:#dce6f1 !important;
+border-radius:0.375rem !important;}
+html[data-locale='mn'] .track.track::-webkit-scrollbar-thumb {background:#9fb6cc !important;
+border-radius:0.375rem !important;}
+html[data-locale='mn'] .panel.panel {flex:0 0 100% !important;
+scroll-snap-align:start !important;
+height:100% !important;
+padding:1.25rem 1.375rem !important;
+overflow-y:auto !important;
+overflow-x:hidden !important;
+background: rgb(255 255 255 / calc(var(--aero-alpha) * .92)) !important;
+-webkit-backdrop-filter:blur(1.75rem) saturate(1.8) !important;
+backdrop-filter:blur(1.75rem) saturate(1.8) !important;
+border: 0.125rem solid #e8eef5 !important;
+border-radius: 1.5rem !important;
+box-shadow:0 1.125rem 2.75rem #182d4e21, inset 0 0.0625rem #fffffff2 !important;
+scrollbar-width:thin !important;
+scrollbar-color:#c6d4e2 transparent !important;}
+html[data-locale='mn'] .panel.panel::-webkit-scrollbar {width:0.5rem !important;}
+html[data-locale='mn'] .panel.panel::-webkit-scrollbar-thumb {background:#c6d4e2 !important;
+border-radius:0.375rem !important;}
+html[data-locale='mn'] .panel__head.panel__head {display:flex !important;
+align-items:center !important;
+gap:0.75rem !important;
+padding-bottom:0.75rem !important;
+margin-bottom:0.875rem !important;
+border-bottom:0.0625rem solid var(--line) !important;}
+html[data-locale='mn'] .panel__no.panel__no {font:700 .78rem/1 ui-monospace, Menlo, Consolas, monospace !important;
+color: var(--green-ink) !important;
+padding:0.3125rem 0.4375rem !important;
+border-radius:0.5rem !important;
+background:#f0fbe4 !important;
+border:0.0625rem solid #b6ea86 !important;}
+html[data-locale='mn'] .panel__title.panel__title {margin:0 !important;
+font-size:1.35rem !important;
+color: var(--ink) !important;}
+html[data-locale='mn'] .panel__title.panel__title .mn-run {max-height:3.4rem !important;
+font-size:1.35rem !important;}
+html[data-locale='mn'] .panel__en.panel__en {font:600 .68rem/1 ui-monospace, Menlo, Consolas, monospace !important;
+letter-spacing:.1em !important;
+color:var(--ink-faint) !important;}
+html[data-locale='mn'] .panel__fs.panel__fs {margin-left:auto !important;
+padding:.38rem .7rem !important;
+font-size:.72rem !important;
+color: #fff !important;
+background: var(--green) !important;
+border: 0.0625rem solid var(--green-deep) !important;
+border-radius:0.5rem !important;
+box-shadow:0 0.125rem var(--green-deep) !important;}
+html[data-locale='mn'] .panel__fs.panel__fs:hover {filter:brightness(1.07) !important;}
+html[data-locale='mn'] .panel__fs.panel__fs .mn-run {font-size:.72rem !important;}
+html[data-locale='mn'] .panel__lead.panel__lead {font-size:1rem !important;
+color:var(--ink) !important;
+font-weight:600 !important;
+margin:0.375rem 0 !important;}
+html[data-locale='mn'] .panel__lead.panel__lead .mn-run {font-size:1rem !important;
+max-height:8rem !important;}
+html[data-locale='mn'] .panel__lead--gap.panel__lead--gap {margin-top:1.125rem !important;}
+html[data-locale='mn'] .panel__note.panel__note {color:var(--ink-soft) !important;
+font-size:.84rem !important;
+line-height:1.8 !important;
+margin:0.5rem 0 !important;}
+html[data-locale='mn'] .panel__note.panel__note .mn-run {font-size:.84rem !important;
+max-height:10rem !important;
+display:inline-block !important;
+vertical-align:top !important;
+line-height: 1.3 !important;
+margin:0 .4rem .3rem 0 !important;}
+html[data-locale='mn'] .panel__note.panel__note code {color:var(--green-ink) !important;
+font-size:.9em !important;}
+html[data-locale='mn'] .entry.entry, html[data-locale='mn'] .card.card, html[data-locale='mn'] .set-card.set-card {background: linear-gradient(#ffffffeb, #ffffffc7) !important;
+-webkit-backdrop-filter:blur(1.125rem) saturate(1.6) !important;
+backdrop-filter:blur(1.125rem) saturate(1.6) !important;
+border: 0.125rem solid #eef2f7 !important;
+border-radius: 1rem !important;
+box-shadow: 0 0.1875rem 0.625rem #1f3a5f0f !important;
+padding:0.875rem 1rem !important;}
+html[data-locale='mn'] .set-card--wide.set-card--wide {grid-column:1 / -1 !important;}
+html[data-locale='mn'] .set-card__title.set-card__title {font-weight:700 !important;
+color:var(--ink) !important;
+margin-bottom:0.375rem !important;}
+html[data-locale='mn'] .set-card__title.set-card__title .mn-run {font-size:.96rem !important;
+display:inline-block !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .set-card__note.set-card__note {color:var(--ink-faint) !important;
+font-size:.78rem !important;
+line-height:1.7 !important;}
+html[data-locale='mn'] .set-card__note.set-card__note .mn-run {font-size:.78rem !important;
+display:inline-block !important;
+max-height:6rem !important;
+vertical-align:top !important;
+margin-right:.4rem !important;}
+html[data-locale='mn'] .hr.hr {border:0.0625rem solid var(--line) !important;
+border-radius:1rem !important;
+background:#ffffffb0 !important;
+padding:0.875rem 1rem !important;
+margin-bottom:1rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .hr__top.hr__top {display:flex !important;
+align-items:flex-start !important;
+gap:0.5rem !important;
+margin-bottom:0.625rem !important;
+flex-wrap:nowrap !important;
+min-width:0 !important;}
+html[data-locale='mn'] .hr__title.hr__title {display:flex !important;
+align-items:flex-start !important;
+gap:0.375rem !important;
+margin:0 !important;
+font-weight:700 !important;
+flex:0 0 auto !important;}
+html[data-locale='mn'] .hr__title.hr__title .mn-run {font-size:.9rem !important;
+max-height:5rem !important;}
+html[data-locale='mn'] .hr__en.hr__en {font:600 .6rem/1 ui-monospace, monospace !important;
+letter-spacing:.04em !important;
+color:var(--ink-faint) !important;}
+html[data-locale='mn'] .hr__total.hr__total {font-size:.66rem !important;
+color:var(--green-ink) !important;
+background:#f0fbe4 !important;
+border-radius:62.4375rem !important;
+padding:0.0625rem 0.375rem !important;}
+html[data-locale='mn'] .hr__side.hr__side {display:flex !important;
+align-items:flex-start !important;
+gap:0.4375rem !important;
+flex-wrap:nowrap !important;
+margin-left:auto !important;
+min-width:0 !important;}
+html[data-locale='mn'] .hr__counts.hr__counts {display:flex !important;
+gap:0.25rem !important;
+margin:0 !important;
+flex:0 0 auto !important;
+flex-wrap:nowrap !important;}
+html[data-locale='mn'] .hr__count.hr__count {writing-mode:vertical-lr !important;
+text-orientation:mixed !important;
+display:inline-flex !important;
+align-items:center !important;
+gap:0.125rem !important;
+border:0.0625rem solid var(--line) !important;
+border-radius:0.4375rem !important;
+background:#fff !important;
+padding:0.3125rem 0.1875rem !important;}
+html[data-locale='mn'] .hr__num.hr__num {color:var(--green-ink) !important;
+font-size:.8rem !important;}
+html[data-locale='mn'] .hr__key.hr__key {font-size:.7rem !important;
+color:var(--ink-soft) !important;}
+html[data-locale='mn'] .hr__all.hr__all {border:0 !important;
+background:transparent !important;
+color:var(--green-ink) !important;
+font-size:.72rem !important;
+font-weight:700 !important;
+padding:0.125rem 0 !important;
+flex:0 0 auto !important;}
+html[data-locale='mn'] .hr__all.hr__all .mn-run {font-size:.72rem !important;}
+html[data-locale='mn'] .hr__list.hr__list {display:flex !important;
+flex-direction:column !important;
+gap:0.5rem !important;}
+html[data-locale='mn'] .hr__list--inline.hr__list--inline {flex-direction:row !important;
+flex:0 0 auto !important;
+align-items:flex-start !important;
+gap:0.3125rem !important;
+margin:0 !important;
+flex-wrap:nowrap !important;
+min-width:0 !important;}
+html[data-locale='mn'] .hr__list--inline.hr__list--inline .hr__item {min-height:0 !important;
+flex:0 0 auto !important;
+padding:0.3125rem !important;
+gap:0.1875rem !important;}
+html[data-locale='mn'] .hr__item.hr__item {display:flex !important;
+align-items:flex-start !important;
+gap:0.625rem !important;
+min-height:9.25rem !important;
+padding:0.625rem 0.75rem !important;
+border-radius:0.625rem !important;
+border:0.0625rem solid #eef2f7 !important;
+background:#ffffffd9 !important;}
+html[data-locale='mn'] .hr__tag.hr__tag, html[data-locale='mn'] .hr__name.hr__name, html[data-locale='mn'] .hr__meta.hr__meta {writing-mode:vertical-lr !important;
+text-orientation:mixed !important;}
+html[data-locale='mn'] .hr__tag.hr__tag {flex:0 0 auto !important;
+font-size:.68rem !important;
+font-weight:700 !important;
+padding:0.25rem 0.3125rem !important;
+border-radius:0.375rem !important;
+background:#eaf7dd !important;
+color:var(--green-ink) !important;}
+html[data-locale='mn'] .hr__tag.hr__tag.is-courses {background:#e4f0ff !important;
+color:#2b6cb0 !important;}
+html[data-locale='mn'] .hr__name.hr__name {border:0 !important;
+background:transparent !important;
+color:var(--ink) !important;
+font-size:.84rem !important;
+font-weight:600 !important;
+text-align:left !important;
+flex:0 1 auto !important;}
+html[data-locale='mn'] .hr__name.hr__name:hover {color:var(--green-ink) !important;}
+html[data-locale='mn'] .hr__meta.hr__meta {font-size:.72rem !important;
+color:var(--ink-faint) !important;
+white-space:nowrap !important;
+flex:0 0 auto !important;}
+html[data-locale='mn'] #panel-1 {display:flex !important;
+flex-direction:column !important;}
+html[data-locale='mn'] .panel__body.panel__body {display:flex !important;
+flex-direction:row !important;
+align-items:stretch !important;
+gap:0.875rem !important;
+min-width:0 !important;
+flex:1 1 auto !important;}
+html[data-locale='mn'] .panel__body.panel__body > .panel__cols {flex:1 1 0 !important;
+min-width:0 !important;
+flex-wrap:nowrap !important;
+align-items:stretch !important;}
+html[data-locale='mn'] .panel__body.panel__body > .panel__cols > .panel__col {flex:1 1 0 !important;
+min-width:0 !important;
+display:flex !important;
+flex-direction:column !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr {flex:0 0 13rem !important;
+min-width:0 !important;
+margin-bottom:0 !important;
+align-self:stretch !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__list--inline {display:flex !important;
+flex-direction:column !important;
+gap:0.5rem !important;
+flex:none !important;
+width:100% !important;
+margin:0.5rem 0 0 !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__list--inline .hr__item {display:flex !important;
+width:100% !important;
+min-height:0 !important;
+flex:0 0 auto !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr__all {flex:0 0 auto !important;
+align-self:flex-start !important;
+display:flex !important;
+flex-direction:column !important;
+align-items:center !important;
+gap:0.25rem !important;
+border:0.0625rem solid var(--line) !important;
+border-radius:0.75rem !important;
+background:#ffffffd9 !important;
+padding:0.75rem 0.5rem !important;
+min-height:9.25rem !important;
+margin:0 !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr__all .mn-run {font-size:.78rem !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__top {flex-direction:column !important;
+align-items:stretch !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__side {margin-left:0 !important;
+flex-direction:column !important;
+align-items:stretch !important;
+flex-wrap:wrap !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__counts {flex-wrap:wrap !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__list--inline {flex-wrap:wrap !important;}
+html[data-locale='mn'] .panel__body.panel__body .stat {min-width:3rem !important;
+padding:0.625rem 0.1875rem !important;}
+@media (max-width: 1150px) {
+html[data-locale='mn'] .panel__body.panel__body {display:grid !important;
+grid-template-columns:minmax(0, 1fr) auto !important;
+grid-template-rows:auto auto !important;
+align-items:start !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr {grid-column:1 !important;
+grid-row:1 !important;
+width:100% !important;
+margin-bottom:0 !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr__all {grid-column:2 !important;
+grid-row:1 !important;
+align-self:start !important;
+margin:0 !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__top {flex-direction:row !important;
+align-items:stretch !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__title {flex:0 0 auto !important;
+align-self:stretch !important;
+display:flex !important;
+flex-direction:column !important;
+align-items:center !important;
+justify-content:flex-start !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__title .mn-run {font-size:1rem !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__side {flex:1 1 auto !important;
+flex-direction:column !important;
+align-items:stretch !important;
+margin-left:0.75rem !important;
+gap:0.5rem !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__counts {flex-wrap:wrap !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__list--inline {display:flex !important;
+flex-direction:row !important;
+flex-wrap:nowrap !important;
+flex:1 1 auto !important;
+gap:0.5rem !important;
+width:100% !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__list--inline .hr__item {display:flex !important;
+flex:1 1 0 !important;
+min-width:0 !important;
+margin:0 !important;}
+html[data-locale='mn'] .panel__body.panel__body > .panel__cols {grid-column:1 / -1 !important;
+grid-row:2 !important;
+width:100% !important;
+flex-wrap:wrap !important;
+align-items:flex-start !important;}
+html[data-locale='mn'] .panel__body.panel__body > .panel__cols > .panel__col {flex:1 1 13.75rem !important;
+display:block !important;}
+html[data-locale='mn'] .panel__body.panel__body > .panel__cols .wordcard-line, html[data-locale='mn'] .panel__body.panel__body > .panel__cols .personal-line, html[data-locale='mn'] .panel__body.panel__body > .panel__cols .weakcard-line, html[data-locale='mn'] .panel__body.panel__body > .panel__cols .study-srs {flex:0 0 auto !important;}
+html[data-locale='mn'] .panel__body.panel__body > .panel__cols .wordcard-line > .wordcard {display:block !important;}
+html[data-locale='mn'] .panel__body.panel__body > .panel__cols .study-srs > .srs {align-items:flex-start !important;}
+
+
+}
+@media (max-width: 800px) {
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__top {flex-wrap:wrap !important;}
+html[data-locale='mn'] .panel__body.panel__body > .hr .hr__side {margin-left:0 !important;
+flex-wrap:wrap !important;}
+
+
+}
+html[data-locale='mn'] .panel__cols.panel__cols {display:flex !important;
+flex-direction:row !important;
+gap:0.875rem !important;
+align-items:stretch !important;
+flex-wrap:wrap !important;}
+html[data-locale='mn'] .panel__col.panel__col {flex:1 1 13.75rem !important;
+min-width:0 !important;
+display:flex !important;
+flex-direction:column !important;}
+html[data-locale='mn'] .panel__col.panel__col > .wordcard-line {flex:1 1 auto !important;
+align-items:stretch !important;}
+html[data-locale='mn'] .panel__col.panel__col > .personal-line {flex:1 1 auto !important;
+align-items:stretch !important;}
+html[data-locale='mn'] .panel__col.panel__col > .weakcard-line {flex:1 1 auto !important;
+align-items:stretch !important;}
+html[data-locale='mn'] .panel__col.panel__col > .study-srs {flex:1 1 auto !important;
+display:flex !important;}
+html[data-locale='mn'] .panel__col.panel__col > .study-srs > .srs {flex:1 1 auto !important;
+align-items:center !important;}
+html[data-locale='mn'] .panel__col.panel__col > .wordcard-line > .wordcard {display:flex !important;
+flex-direction:column !important;
+justify-content:space-between !important;}
+html[data-locale='mn'] .task-line.task-line {display:flex !important;
+align-items:flex-start !important;
+gap:0.75rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .task-line.task-line > .panel__lead {flex:0 0 auto !important;}
+html[data-locale='mn'] .task-line.task-line .stats {flex:1 1 auto !important;
+gap:0.5rem !important;}
+html[data-locale='mn'] .wordcard-line.wordcard-line {display:flex !important;
+align-items:flex-start !important;
+gap:0.75rem !important;
+margin-top:1.125rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .wordcard-line.wordcard-line > .panel__lead {flex:0 0 auto !important;}
+html[data-locale='mn'] .wordcard.wordcard {flex:1 1 auto !important;
+min-width:0 !important;
+border:0.0625rem solid #58cc0238 !important;
+border-radius:0.875rem !important;
+background:rgb(88 204 2 / .04) !important;
+padding:0.75rem 0.875rem !important;}
+html[data-locale='mn'] .cleanup-line.cleanup-line {display:flex !important;
+align-items:flex-start !important;
+gap:0.75rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .cleanup-line.cleanup-line > .panel__lead {flex:0 0 auto !important;}
+html[data-locale='mn'] .cleanup-line.cleanup-line .wordcard__note {flex:1 1 auto !important;
+min-width:0 !important;}
+html[data-locale='mn'] .wordcard__divider.wordcard__divider {height:0.0625rem !important;
+background:#58cc0238 !important;
+margin:0.75rem 0 !important;}
+html[data-locale='mn'] .record-line.record-line {display:flex !important;
+align-items:flex-start !important;
+gap:0.75rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .record-line.record-line > .panel__lead {flex:0 0 auto !important;}
+html[data-locale='mn'] .record-body.record-body {flex:1 1 auto !important;
+min-width:0 !important;
+writing-mode:vertical-lr !important;
+text-orientation:mixed !important;}
+html[data-locale='mn'] .record-body.record-body .lines {display:flex !important;
+flex-direction:row !important;
+width:auto !important;
+writing-mode: vertical-lr !important;
+gap:0.625rem !important;}
+html[data-locale='mn'] .record-body.record-body .line {writing-mode: vertical-lr !important;
+border-bottom:0 !important;
+padding:0 !important;}
+html[data-locale='mn'] .record-body.record-body .line__val {writing-mode: vertical-lr !important;}
+html[data-locale='mn'] .record-body.record-body .panel__note {display:none !important;}
+html[data-locale='mn'] .stats.stats, html[data-locale='mn'] .lines.lines {display:flex !important;
+flex-wrap:wrap !important;
+gap:0.5rem !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .stat.stat {flex:1 1 0 !important;
+min-width:4.375rem !important;
+border:0.0625rem solid #58cc0238 !important;
+border-radius:0.75rem !important;
+background:rgb(88 204 2 / .06) !important;
+padding:0.625rem 0.375rem !important;
+text-align:center !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .stat__num.stat__num {font-size:1.7rem !important;
+font-weight:800 !important;
+color: var(--ink) !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .stat__key.stat__key {font-size:.7rem !important;
+color:var(--ink-faint) !important;
+margin-top:0.125rem !important;}
+html[data-locale='mn'] .stat__key.stat__key .mn-run {font-size:.7rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .lines.lines {flex-direction:column !important;
+gap:0 !important;
+width:100% !important;}
+html[data-locale='mn'] .line.line {display:flex !important;
+align-items:center !important;
+justify-content:space-between !important;
+gap:0.625rem !important;
+padding:0.4375rem 0.125rem !important;
+border-bottom:0.0625rem dashed #58cc0238 !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .line__key.line__key {font-size:.78rem !important;
+color:var(--ink-soft) !important;}
+html[data-locale='mn'] .line__key.line__key .mn-run {font-size:.78rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .line__val.line__val {font-size:.82rem !important;
+font-weight:700 !important;
+color:var(--ink) !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .personal-line.personal-line {display:flex !important;
+align-items:flex-start !important;
+gap:0.75rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .personal-line.personal-line > .panel__lead {flex:0 0 auto !important;}
+html[data-locale='mn'] .personal-lines.personal-lines {flex:1 1 auto !important;
+min-width:0 !important;
+display:flex !important;
+flex-direction:row !important;
+flex-wrap:nowrap !important;
+gap:0.5rem !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .personal-lines.personal-lines .line {flex:1 1 0 !important;
+min-width:0 !important;
+flex-direction:column !important;
+align-items:center !important;
+justify-content:space-between !important;
+gap:0.5rem !important;
+padding:0.625rem 0.375rem !important;
+border:0.0625rem solid #58cc0238 !important;
+border-radius:0.75rem !important;
+background:rgb(88 204 2 / .06) !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .personal-lines.personal-lines .line__key {writing-mode: vertical-lr !important;
+text-orientation:mixed !important;
+font-size:.78rem !important;
+max-height:6rem !important;}
+html[data-locale='mn'] .personal-lines.personal-lines .line__key .mn-run {font-size:.78rem !important;
+max-height:6rem !important;}
+html[data-locale='mn'] .personal-lines.personal-lines .line__val {height:1.5rem !important;
+display:flex !important;
+align-items:center !important;
+justify-content:center !important;
+font-size:1.1rem !important;
+line-height:1.1 !important;
+white-space:nowrap !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .weakcard-line.weakcard-line {display:flex !important;
+align-items:flex-start !important;
+gap:0.75rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .weakcard-line.weakcard-line > .panel__lead {flex:0 0 auto !important;}
+html[data-locale='mn'] .weak-card.weak-card {flex:1 1 auto !important;
+min-width:0 !important;
+border:0.0625rem solid #eef2f7 !important;
+border-radius:0.875rem !important;
+background:#ffffffd9 !important;
+padding:0.875rem !important;
+display:flex !important;
+flex-direction:row !important;
+align-items:center !important;
+justify-content:center !important;
+gap:0.75rem !important;}
+html[data-locale='mn'] .weak-card__num.weak-card__num {font-size:2rem !important;
+font-weight:800 !important;
+color:var(--green-ink) !important;
+margin:0 !important;
+writing-mode:vertical-lr !important;}
+html[data-locale='mn'] .weak-card__key.weak-card__key {font-size:.8rem !important;
+margin:0 !important;
+writing-mode:vertical-lr !important;}
+html[data-locale='mn'] .weak-card__key.weak-card__key .mn-run {font-size:.8rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .weak-card__note.weak-card__note {font-size:.72rem !important;
+color:var(--ink-faint) !important;
+line-height:1.6 !important;
+margin:0 !important;
+writing-mode:vertical-lr !important;}
+html[data-locale='mn'] .weak-card__note.weak-card__note .mn-run {font-size:.72rem !important;
+max-height:6rem !important;}
+html[data-locale='mn'] .weak-card__btns.weak-card__btns {writing-mode:vertical-lr !important;}
+html[data-locale='mn'] .weak-card__btns.weak-card__btns button {border:0.0625rem solid var(--green-deep) !important;
+border-radius:0.5rem !important;
+background:var(--green) !important;
+color:#fff !important;
+padding:0.3125rem 0.625rem !important;
+font-size:.74rem !important;}
+html[data-locale='mn'] .weak-card__btns.weak-card__btns .mn-run {font-size:.74rem !important;}
+html[data-locale='mn'] .study-srs.study-srs {margin-top:1rem !important;}
+html[data-locale='mn'] .srs.srs {border:0.0625rem solid var(--line) !important;
+border-radius:1rem !important;
+background:#ffffffb0 !important;
+padding:0.875rem 1rem !important;
+display:flex !important;
+flex-direction:row !important;
+align-items:flex-start !important;
+gap:0.875rem !important;
+min-width:0 !important;}
+html[data-locale='mn'] .srs__head.srs__head {font-weight:700 !important;
+flex:0 0 auto !important;}
+html[data-locale='mn'] .srs__head.srs__head .mn-run {font-size:1rem !important;}
+html[data-locale='mn'] .srs__params.srs__params {writing-mode: vertical-lr !important;
+text-orientation:mixed !important;
+flex:0 0 auto !important;
+margin:0 !important;
+font-weight:400 !important;
+color:var(--ink-faint) !important;
+font-size:.72rem !important;
+max-height:7rem !important;}
+html[data-locale='mn'] .srs__line.srs__line {writing-mode: vertical-lr !important;
+text-orientation:mixed !important;
+font-size:.76rem !important;
+color:var(--ink-soft) !important;
+margin:0 !important;
+flex:0 0 auto !important;
+max-height:12rem !important;}
+html[data-locale='mn'] .srs__line-k.srs__line-k {color:var(--green-ink) !important;
+font-weight:700 !important;}
+html[data-locale='mn'] .srs__line-v.srs__line-v {color:var(--ink-soft) !important;}
+html[data-locale='mn'] .srs__chart.srs__chart {display:flex !important;
+flex-direction:column !important;
+gap:0.375rem !important;
+flex:1 1 auto !important;
+min-width:0 !important;
+height:auto !important;
+padding-right:1.375rem !important;
+writing-mode: horizontal-tb !important;}
+html[data-locale='mn'] .srs__bar.srs__bar {width:var(--h) !important;
+min-width:0.375rem !important;
+height:0.6875rem !important;
+background:linear-gradient(90deg, #8ee05a, var(--green)) !important;
+border-radius:0 0.3125rem 0.3125rem 0 !important;
+position:relative !important;
+flex:0 0 auto !important;}
+html[data-locale='mn'] .srs__bar.srs__bar span {position:absolute !important;
+left:100% !important;
+top:50% !important;
+transform:translateY(-50%) !important;
+margin-left:0.3125rem !important;
+font-size:.62rem !important;
+color:var(--ink-faint) !important;
+white-space:nowrap !important;}
+html[data-locale='mn'] .scope-row.scope-row {display:flex !important;
+flex-wrap:wrap !important;
+align-items:center !important;
+gap:0.375rem !important;
+margin:0.625rem 0 !important;}
+html[data-locale='mn'] .scope-row--match.scope-row--match {margin-top:0.125rem !important;}
+html[data-locale='mn'] .scope-row__label.scope-row__label {font-size:.76rem !important;
+color:var(--ink-faint) !important;
+font-weight:700 !important;
+margin-right:0.125rem !important;}
+html[data-locale='mn'] .scope-row__label.scope-row__label .mn-run {font-size:.76rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .scope-pill.scope-pill {border:0.0625rem solid #dce6f1 !important;
+border-radius:62.4375rem !important;
+background:#ffffffc9 !important;
+-webkit-backdrop-filter:blur(0.5rem) !important;
+backdrop-filter:blur(0.5rem) !important;
+color:var(--ink-soft) !important;
+font-size:.74rem !important;
+padding:.28rem .6rem !important;
+box-shadow:0 0.0625rem 0.125rem #1f3a5f0d !important;}
+html[data-locale='mn'] .scope-pill.scope-pill .mn-run {font-size:.74rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .scope-pill.scope-pill.is-on {color: #fff !important;
+background: var(--green) !important;
+border-color: var(--green-deep) !important;
+box-shadow: 0 0.125rem var(--green-deep) !important;}
+html[data-locale='mn'] .panel__search-row.panel__search-row {margin:0.75rem 0 !important;}
+html[data-locale='mn'] .search-input.search-input {width:100% !important;
+min-height:2.875rem !important;
+box-sizing:border-box !important;
+border:0.0625rem solid #b9d6e8 !important;
+border-radius:0.625rem !important;
+padding:.5rem .8rem !important;
+font-size:.92rem !important;
+color:var(--ink) !important;
+background:#ffffffd9 !important;}
+html[data-locale='mn'] .bw-detail.bw-detail {display:flex !important;
+gap:1rem !important;
+align-items:flex-start !important;
+margin-top:0.875rem !important;}
+html[data-locale='mn'] .detail__body.detail__body {font-size:.86rem !important;
+color:var(--ink-soft) !important;
+line-height:1.9 !important;}
+html[data-locale='mn'] .detail__label.detail__label {color:var(--green-ink) !important;
+font-weight:700 !important;}
+html[data-locale='mn'] .detail__line.detail__line {margin-bottom:0.25rem !important;}
+html[data-locale='mn'] .mini-btn.mini-btn {border:0.0625rem solid var(--line) !important;
+border-radius:0.5rem !important;
+background:#ffffffd9 !important;
+color:var(--ink-soft) !important;
+padding:.36rem .7rem !important;
+font-size:.76rem !important;}
+html[data-locale='mn'] .mini-btn.mini-btn .mn-run {font-size:.76rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .mini-btn--fav.mini-btn--fav {color: #fff !important;
+background: var(--green) !important;
+border-color: var(--green-deep) !important;
+box-shadow:0 0.125rem var(--green-deep) !important;}
+html[data-locale='mn'] .ocr-drop.ocr-drop {min-height:10rem !important;
+margin:0.75rem 0 !important;
+border:0.125rem dashed #b9d6e8 !important;
+border-radius:0.875rem !important;
+display:grid !important;
+place-items:center !important;
+gap:0.5rem !important;
+color:#7a8a9a !important;
+font-size:1.4rem !important;
+background:#f7fbfe !important;}
+html[data-locale='mn'] .ocr-drop.ocr-drop .mn-run {font-size:.9rem !important;}
+html[data-locale='mn'] .lib.lib {display:flex !important;
+flex-direction:column !important;
+gap:1rem !important;}
+html[data-locale='mn'] .entry-grid.entry-grid {display:grid !important;
+grid-template-columns:repeat(auto-fill, minmax(7.5rem, 1fr)) !important;
+gap:0.625rem !important;}
+html[data-locale='mn'] .entry.entry {display:flex !important;
+flex-direction:column !important;
+align-items:center !important;
+gap:0.5rem !important;
+padding:0.75rem 0.5rem !important;
+min-height:8.125rem !important;}
+html[data-locale='mn'] .entry__mn.entry__mn {align-self:center !important;}
+html[data-locale='mn'] .entry__zh.entry__zh {font-size:.8rem !important;
+color:var(--ink-soft) !important;}
+html[data-locale='mn'] .gr.gr {display:flex !important;
+gap:0.875rem !important;
+align-items:flex-start !important;}
+html[data-locale='mn'] .gr-nav.gr-nav {flex:0 0 11.25rem !important;
+align-self:stretch !important;
+border:0.0625rem solid var(--line) !important;
+border-radius:0.875rem !important;
+background:#ffffffb0 !important;
+padding:0.75rem !important;}
+html[data-locale='mn'] .gr-nav__head.gr-nav__head {font-weight:700 !important;
+margin-bottom:0.625rem !important;}
+html[data-locale='mn'] .gr-nav__head.gr-nav__head .mn-run {font-size:.92rem !important;
+max-height:4.4rem !important;
+display:inline-block !important;}
+html[data-locale='mn'] .gr-cat-list.gr-cat-list {display:flex !important;
+flex-direction:column !important;
+gap:0.25rem !important;}
+html[data-locale='mn'] .gr-cat.gr-cat {width:100% !important;
+display:flex !important;
+align-items:center !important;
+justify-content:space-between !important;
+gap:0.375rem !important;
+border:0.0625rem solid transparent !important;
+border-radius:0.5rem !important;
+background:transparent !important;
+padding:0.375rem 0.5rem !important;
+text-align:left !important;
+color:var(--ink-soft) !important;}
+html[data-locale='mn'] .gr-cat.gr-cat:hover {background:#ffffffcc !important;
+border-color:var(--line) !important;}
+html[data-locale='mn'] .gr-cat.gr-cat.is-on {color: #35780a !important;
+background: #eaf8dc !important;
+border-color: #a9e07a !important;}
+html[data-locale='mn'] .gr-cat__main.gr-cat__main {font-size:.76rem !important;
+display:flex !important;
+align-items:center !important;
+gap:0.25rem !important;}
+html[data-locale='mn'] .gr-cat__main.gr-cat__main .mn-run {font-size:.76rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .gr-cat__n.gr-cat__n {font-size:.7rem !important;
+color:var(--ink-faint) !important;}
+html[data-locale='mn'] .gr-main.gr-main {flex:1 1 auto !important;
+min-width:0 !important;}
+html[data-locale='mn'] .gr-head.gr-head {padding-bottom:0.625rem !important;
+border-bottom:0.0625rem solid var(--line) !important;
+margin-bottom:0.5rem !important;}
+html[data-locale='mn'] .gr-head__lead.gr-head__lead {font-size:.8rem !important;
+color:var(--ink-soft) !important;
+line-height:1.6 !important;}
+html[data-locale='mn'] .gr-toolbar.gr-toolbar {display:flex !important;
+align-items:center !important;
+gap:0.5rem !important;
+margin-top:0.5rem !important;}
+html[data-locale='mn'] .gr-toolbar__n.gr-toolbar__n {font-size:.78rem !important;
+color:var(--green-ink) !important;
+font-weight:700 !important;}
+html[data-locale='mn'] .gr-list.gr-list {display:flex !important;
+flex-direction:column !important;
+gap:0.5rem !important;}
+html[data-locale='mn'] .gr-item.gr-item {border:0.0625rem solid #eef2f7 !important;
+border-radius:0.75rem !important;
+background:#ffffffd9 !important;
+overflow:hidden !important;}
+html[data-locale='mn'] .gr-item__head.gr-item__head {display:flex !important;
+align-items:flex-start !important;
+gap:0.5rem !important;
+padding:0.625rem 0.75rem !important;}
+html[data-locale='mn'] .gr-item__lead.gr-item__lead {margin:0 0 0.1875rem !important;}
+html[data-locale='mn'] .gr-item__title.gr-item__title {font-size:.92rem !important;
+font-weight:700 !important;
+color:var(--ink) !important;}
+html[data-locale='mn'] .gr-item__summary.gr-item__summary {font-size:.76rem !important;
+color:var(--ink-faint) !important;
+line-height:1.5 !important;}
+html[data-locale='mn'] .gr-item__chev.gr-item__chev {color:var(--ink-faint) !important;
+font-size:1.2rem !important;
+line-height:1 !important;}
+html[data-locale='mn'] .gr-item.gr-item.is-open .gr-item__head {border-bottom:0.0625rem dashed var(--line) !important;}
+html[data-locale='mn'] .gr-item__body.gr-item__body {padding:0.75rem !important;
+display:flex !important;
+gap:0.875rem !important;}
+html[data-locale='mn'] .gr-item__note.gr-item__note {font-size:.78rem !important;
+color:var(--ink-soft) !important;}
+html[data-locale='mn'] .ent.ent {display:flex !important;
+flex-direction:column !important;
+gap:0.875rem !important;}
+html[data-locale='mn'] .ent__intro.ent__intro {font-weight:700 !important;
+color:var(--ink) !important;}
+html[data-locale='mn'] .ent__intro.ent__intro .mn-run {font-size:1rem !important;
+max-height:4.4rem !important;
+display:inline-block !important;}
+html[data-locale='mn'] .ent__block.ent__block {border:0.0625rem solid var(--line) !important;
+border-radius:0.875rem !important;
+background:#ffffffb0 !important;
+padding:0.75rem !important;}
+html[data-locale='mn'] .ent__head.ent__head {font-weight:700 !important;
+margin-bottom:0.5rem !important;
+display:flex !important;
+gap:0.5rem !important;
+align-items:center !important;}
+html[data-locale='mn'] .ent__head.ent__head .mn-run {font-size:.92rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .ent__head.ent__head small {font-size:.7rem !important;
+color:var(--ink-faint) !important;}
+html[data-locale='mn'] .rt.rt {color:var(--green-ink) !important;
+font-size:.8rem !important;
+font-weight:700 !important;}
+html[data-locale='mn'] .rt.rt .mn-run {font-size:.8rem !important;}
+html[data-locale='mn'] .ent__audio.ent__audio {width:100% !important;}
+html[data-locale='mn'] .fb.fb {display:flex !important;
+flex-direction:column !important;
+gap:0.625rem !important;
+align-items:flex-start !important;}
+html[data-locale='mn'] .fb__text.fb__text {width:100% !important;
+min-height:8.75rem !important;
+box-sizing:border-box !important;
+resize:vertical !important;
+border:0.0625rem solid #b9d6e8 !important;
+border-radius:0.75rem !important;
+padding:.7rem !important;
+font-size:.9rem !important;
+color:var(--ink) !important;
+background:#ffffffd9 !important;}
+html[data-locale='mn'] .fb__text.fb__text .mn-run {font-size:.9rem !important;}
+html[data-locale='mn'] .profile-card.profile-card {display:flex !important;
+align-items:center !important;
+gap:0.875rem !important;
+border:0.0625rem solid #eef2f7 !important;
+border-radius:1rem !important;
+background:#ffffffd9 !important;
+padding:1rem !important;
+margin-bottom:0.875rem !important;}
+html[data-locale='mn'] .profile-card__avatar.profile-card__avatar {flex:0 0 3.5rem !important;
+width:3.5rem !important;
+height:3.5rem !important;
+font-size:1.6rem !important;}
+html[data-locale='mn'] .profile-card__name.profile-card__name {font-size:1.1rem !important;
+font-weight:700 !important;}
+html[data-locale='mn'] .profile-card__user.profile-card__user {font:.8rem/1.6 ui-monospace, Menlo, monospace !important;
+color:var(--green-ink) !important;}
+html[data-locale='mn'] .profile-card__meta.profile-card__meta {font-size:.72rem !important;
+color:var(--ink-faint) !important;}
+html[data-locale='mn'] .profile-card__meta.profile-card__meta .mn-run {font-size:.72rem !important;}
+html[data-locale='mn'] .settings.settings {display:grid !important;
+grid-template-columns:repeat(2, 1fr) !important;
+gap:0.75rem !important;}
+html[data-locale='mn'] .row.row {display:flex !important;
+align-items:center !important;
+justify-content:space-between !important;
+gap:0.625rem !important;
+padding:0.4375rem 0.625rem !important;
+border-radius:0.5rem !important;
+background:linear-gradient(#ffffffb0, #ffffff80) !important;
+border-top:0.0625rem solid #eef2f7 !important;}
+html[data-locale='mn'] .row__key.row__key {font-size:.8rem !important;
+color:var(--ink-soft) !important;
+display:flex !important;
+align-items:center !important;
+gap:0.375rem !important;}
+html[data-locale='mn'] .row__key.row__key .mn-run {font-size:.8rem !important;
+max-height:4.4rem !important;
+display:inline-block !important;}
+html[data-locale='mn'] .row__key.row__key em {font-style:normal !important;
+font-size:.8rem !important;
+color:var(--ink) !important;}
+html[data-locale='mn'] .row__val.row__val {font:.78rem/1 ui-monospace, Menlo, monospace !important;
+color:var(--green-ink) !important;
+font-weight:700 !important;}
+html[data-locale='mn'] .row--dir.row--dir {flex-wrap:wrap !important;}
+html[data-locale='mn'] .dir-toggle.dir-toggle {display:flex !important;
+gap:0.375rem !important;}
+html[data-locale='mn'] .dir-toggle.dir-toggle button {border:0.0625rem solid var(--line) !important;
+border-radius:0.5rem !important;
+background:#fff !important;
+color:var(--ink-soft) !important;
+padding:.3rem .6rem !important;
+font-size:.76rem !important;}
+html[data-locale='mn'] .dir-toggle.dir-toggle button .mn-run {font-size:.76rem !important;
+max-height:4.4rem !important;}
+html[data-locale='mn'] .dir-toggle.dir-toggle button.is-on {color: #14320c !important;
+background: #eaf7dd !important;
+border-color: #b6ea86 !important;
+font-weight:700 !important;}
+html[data-locale='mn'] .dir-demo.dir-demo {width:100% !important;
+min-height:2.75rem !important;
+box-sizing:border-box !important;
+margin-top:0.5rem !important;
+border:0.0625rem solid #b9d6e8 !important;
+border-radius:0.5rem !important;
+padding:.5rem .7rem !important;
+font-family:var(--font-mn) !important;
+font-size:.9rem !important;
+color:var(--ink) !important;
+background:#f7fbfe !important;
+writing-mode: horizontal-tb !important;
+text-orientation: mixed !important;
+zoom: 1 !important;}
+html[data-locale='mn'] .dir-demo.dir-demo.is-vertical {writing-mode: vertical-lr !important;
+height:8em !important;
+width:3em !important;}
+html[data-locale='mn'] .skin-cards.skin-cards {display:flex !important;
+gap:0.375rem !important;
+flex-wrap:wrap !important;
+margin-top:0.5rem !important;}
+html[data-locale='mn'] .skin-card.skin-card {border:0.0625rem solid var(--line) !important;
+border-radius:0.5rem !important;
+background:#fff !important;
+color:var(--ink-soft) !important;
+padding:.3rem .7rem !important;
+font-size:.76rem !important;}
+html[data-locale='mn'] .skin-card.skin-card.is-on {color:#fff !important;
+background:var(--green) !important;
+border-color:var(--green-deep) !important;}
+html[data-locale='mn'] .appfoot.appfoot {position:fixed !important;
+right:0.375rem !important;
+top:50% !important;
+transform:translateY(-50%) !important;
+z-index:30 !important;
+display:flex !important;
+flex-direction:column !important;
+align-items:center !important;
+gap:0.5rem !important;
+padding:0.5rem 0.375rem !important;
+background:#ffffffe8 !important;
+border:0.0625rem solid #dbe6f2 !important;
+border-radius:0.75rem !important;
+box-shadow:0 0.125rem 0.75rem #1f3a5f1f !important;
+pointer-events:none !important;
+transition:padding .25s ease, border-radius .25s ease !important;}
+html[data-locale='mn'] .appfoot__toggle.appfoot__toggle {flex:0 0 auto !important;
+writing-mode:horizontal-tb !important;
+pointer-events:auto !important;
+width:1.5rem !important;
+height:1.5rem !important;
+display:grid !important;
+place-items:center !important;
+border:0.0625rem solid #cfe0d0 !important;
+border-radius:0.375rem !important;
+background:#f0fbe4 !important;
+color:var(--green-ink) !important;
+font:700 1rem/1 ui-monospace, Menlo, monospace !important;
+cursor:pointer !important;
+transition:background .2s, transform .25s ease !important;}
+html[data-locale='mn'] .appfoot__toggle.appfoot__toggle:hover {background:#e2f6cf !important;}
+html[data-locale='mn'] .appfoot__inner.appfoot__inner {writing-mode:vertical-rl !important;
+text-orientation:mixed !important;
+-webkit-text-orientation:mixed !important;
+max-height:78vh !important;
+overflow:hidden !important;
+transition:opacity .2s ease !important;}
+html[data-locale='mn'] .appfoot__link.appfoot__link {pointer-events:auto !important;
+font-size:.66rem !important;
+color:var(--ink-faint) !important;
+display:inline !important;}
+html[data-locale='mn'] .appfoot__link.appfoot__link::after {content:"  ·  " !important;
+color:#c7d3e0 !important;}
+html[data-locale='mn'] .appfoot__link.appfoot__link:last-child::after {content:none !important;}
+html[data-locale='mn'] .appfoot__link.appfoot__link:hover {color:var(--green-ink) !important;
+text-decoration:underline !important;}
+html[data-locale='mn'] .appfoot__link.appfoot__link .mn-run, html[data-locale='mn'] .appfoot.appfoot .mn-run {writing-mode: vertical-rl !important;
+font-size:.66rem !important;
+max-height:none !important;}
+html[data-locale='mn'] .appfoot.appfoot.is-collapsed {padding:0.375rem !important;
+border-radius:0.625rem !important;}
+html[data-locale='mn'] .appfoot.appfoot.is-collapsed .appfoot__inner {display:none !important;}
+html[data-locale='mn'] .appfoot.appfoot.is-collapsed .appfoot__toggle {transform:rotate(180deg) !important;}
+@media (max-width: 900px) {
+html[data-locale='mn'] {--sidebar-w:9.375rem !important;}
+html[data-locale='mn'] .hr.hr {padding:0.625rem 0.625rem !important;}
+html[data-locale='mn'] .hr__top.hr__top, html[data-locale='mn'] .hr__side.hr__side, html[data-locale='mn'] .hr__counts.hr__counts, html[data-locale='mn'] .hr__list--inline.hr__list--inline {gap:0.1875rem !important;}
+html[data-locale='mn'] .hr__title.hr__title .mn-run {font-size:.8rem !important;
+max-height:4rem !important;}
+html[data-locale='mn'] .hr__en.hr__en {display:none !important;}
+html[data-locale='mn'] .hr__count.hr__count {padding:0.25rem 0.125rem !important;
+gap:0.0625rem !important;}
+html[data-locale='mn'] .hr__num.hr__num {font-size:.72rem !important;}
+html[data-locale='mn'] .hr__key.hr__key {font-size:.62rem !important;}
+html[data-locale='mn'] .hr__all.hr__all, html[data-locale='mn'] .hr__all.hr__all .mn-run {font-size:.64rem !important;}
+html[data-locale='mn'] .hr__list--inline.hr__list--inline .hr__item {padding:0.25rem !important;
+gap:0.125rem !important;}
+html[data-locale='mn'] .hr__list--inline.hr__list--inline .hr__tag {font-size:.58rem !important;
+padding:0.1875rem 0.1875rem !important;}
+html[data-locale='mn'] .hr__list--inline.hr__list--inline .hr__name {font-size:.66rem !important;}
+html[data-locale='mn'] .hr__list--inline.hr__list--inline .hr__meta {font-size:.58rem !important;}
+
+
+}
+@media (max-width: 640px) {
+html[data-locale='mn'] .app-shell.app-shell {grid-template-columns:1fr !important;}
+html[data-locale='mn'] .side-nav.side-nav {display:none !important;}
+html[data-locale='mn'] .main-flex.main-flex, html[data-locale='mn'] .appfoot.appfoot {grid-column:1 !important;}
+html[data-locale='mn'] .m-bar.m-bar {display:flex !important;}
+html[data-locale='mn'] .panel.panel {padding:1rem !important;}
+html[data-locale='mn'] .gr.gr {flex-direction:column !important;}
+html[data-locale='mn'] .gr-nav.gr-nav {flex:0 0 auto !important;
+width:100% !important;}
+html[data-locale='mn'] .settings.settings {grid-template-columns:1fr !important;}
+
+
+}
+
+
+
+/* ═══════════ 兼容层：保留本站交互依赖的几何结构 ══════════════════
+   模板原文改了 .track 的 padding/gap/snap 与 .appfoot 的定位方式；
+   本站 scrollToPanel() 用 panel.offsetLeft 定位、onScroll() 用
+   scrollLeft / clientWidth 算页号，备案条也必须是 fixed 才不挤压正文。
+   下面恢复这些几何值，其余视觉（配色/玻璃/圆角/字色/卡片）照模板。 */
+html[data-locale='mn'] .track.track {
+  padding: 0 !important;
+  gap: 0 !important;
+  scroll-snap-type: none !important;
+  scroll-padding-left: 0 !important;
+}
+html[data-locale='mn'] .track > * { scroll-snap-align: none !important; }
+html[data-locale='mn'] .track::-webkit-scrollbar { display: block !important; height: 0.625rem !important; }
+html[data-locale='mn'] .track::-webkit-scrollbar-track { background: #dce6f1 !important; border-radius: 0.375rem !important; }
+html[data-locale='mn'] .track::-webkit-scrollbar-thumb { background: #9fb6cc !important; border-radius: 0.375rem !important; }
+
+/* 备案条：模板是 fixed 竖条；本站备案条在 flex 流里，不 fixed 会把 main
+   挤成 228px（实测）。强制 fixed 并恢复 40px 竖条 + 链接可点。 */
+html[data-locale='mn'] .appfoot.appfoot {
+  position: fixed !important;
+  right: 0.5rem !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0.5rem !important;
+  max-width: 2.5rem !important;
+  pointer-events: none !important;
+  padding: 0.625rem 0.375rem !important;
+}
+html[data-locale='mn'] .appfoot__link {
+  writing-mode: vertical-rl !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  display: inline !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ink-faint) !important;
+  opacity: 1 !important;
+  font-size: 0.66rem !important;
+  line-height: 1.25 !important;
+  pointer-events: auto !important;
+}
+html[data-locale='mn'] .appfoot__link--tool {
+  color: var(--green-ink) !important;
+  font-weight: 700 !important;
+}
+html[data-locale='mn'] .appfoot__link .mn-run {
+  writing-mode: vertical-rl !important;
+  font-size: 0.66rem !important;
+  max-height: none !important;
+}
+html[data-locale='mn'] .appfoot__icon { margin: 0 !important; }
+
+/* 左侧栏：本站是 position:fixed + --nav-gap-x 让位；模板是 grid 单元格。
+   保留 fixed 定位（否则整页布局错位），其余视觉照模板。 */
+html[data-locale='mn'] .side-nav.side-nav.side-nav {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+html[data-locale='mn'] .main-page { --nav-gap-x: 11.25rem !important; }
+html[data-locale='mn'] .side-nav__list.side-nav__list {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  columns: auto !important;
+}
+html[data-locale='mn'] .side-nav__item.side-nav__item {
+  display: block !important;
+  writing-mode: vertical-lr !important;
+  white-space: nowrap !important;
+  min-height: 0 !important;
+  gap: 0 !important;
+  line-height: 1.2 !important;
+}
+html[data-locale='mn'] .side-nav__item.side-nav__item.is-active {
+  border: 0.125rem solid #a9e07a !important;
+  box-shadow: none !important;
+}
+html[data-locale='mn'] .side-nav__no {
+  writing-mode: horizontal-tb !important;
+  display: inline-block !important;
+  margin: 0 0 0.3125rem !important;
+}
+html[data-locale='mn'] .side-nav__label {
+  font-size: 1rem !important;
+  letter-spacing: 0 !important;
+}
+html[data-locale='mn'] .side-nav__en { display: none !important; }
+html[data-locale='mn'] .side-nav__user-name {
+  writing-mode: vertical-rl !important;
+  max-height: 5rem !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+html[data-locale='mn'] .side-nav__tool--logout,
+html[data-locale='mn'] .side-nav__code,
+html[data-locale='mn'] .side-nav__back,
+html[data-locale='mn'] .side-nav__hint,
+html[data-locale='mn'] .side-nav .langsw__btn {
+  writing-mode: vertical-rl !important;
+}
+html[data-locale='mn'] .side-nav__code,
+html[data-locale='mn'] .side-nav__back,
+html[data-locale='mn'] .side-nav .langsw__btn {
+  writing-mode: vertical-lr !important;
+}
+html[data-locale='mn'] .side-nav .langsw {
+  flex-direction: column !important;
+  align-self: flex-start !important;
+}
+html[data-locale='mn'] .side-nav .langsw__btn { min-width: 0 !important; }
+
+/* 本站统计 / 记录块是横排（数据可读）；模板原文把它们整块改竖排，
+   这里只保留模板配色，方向维持横排。 */
+html[data-locale='mn'] .stats,
+html[data-locale='mn'] .lines,
+html[data-locale='mn'] .stat,
+html[data-locale='mn'] .line,
+html[data-locale='mn'] .line__val { writing-mode: horizontal-tb !important; }
+
+/* 窄屏：本站 <640 时侧栏走抽屉（.is-mobile-open），备案条隐藏 */
+@media (max-width: 640px) {
+  html[data-locale='mn'] .side-nav.is-mobile-open { display: flex !important; }
+  html[data-locale='mn'] .appfoot.appfoot { display: none !important; }
+}
+
+/* ── 今日记录：四个数据（新词 / 复习 / 时长 / 备注）拆成四列并排、顶对齐 ──
+   模板原文给 .record-body .lines 设了 writing-mode: vertical-lr，
+   竖排下 flex 主轴变成上下方向，四项于是竖着叠成一列。
+    这里把容器掰回横排，每项自己变成一张竖排小卡（标签竖排在上、数值在下），
+   四项等宽并排、卡片顶端对齐 —— 与「个人记录」那排卡的观感一致。
+   选择器写 .record-body.record-body 是故意的：上面兼容层用了同名重复类提权（0,4,1），
+   这里必须同权重、靠"写在后面"才压得住。 */
+html[data-locale='mn'] .record-body.record-body .lines {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 0.5rem !important;
+  width: auto !important;
+  writing-mode: horizontal-tb !important;
+}
+html[data-locale='mn'] .record-body.record-body .line {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0.5rem !important;
+  padding: 0.625rem 0.375rem !important;
+  border: 0.0625rem solid #58cc0238 !important;
+  border-radius: 0.75rem !important;
+  background: rgb(88 204 2 / .06) !important;
+  writing-mode: horizontal-tb !important;
+}
+/* 键名（新词 / 复习 / 时长 / 备注）竖排，和条目标签一个观感 */
+html[data-locale='mn'] .record-body.record-body .line > span:first-child {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  font-size: .78rem !important;
+  line-height: 1.2 !important;
+  color: var(--ink-soft) !important;
+  max-height: 6rem !important;
+  margin: 0 auto !important;
+}
+/* 数值横排居中；「1 小时」这类长值允许在卡内换行，不撑破卡片 */
+html[data-locale='mn'] .record-body.record-body .line > span:last-child {
+  writing-mode: horizontal-tb !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.125rem !important;
+  max-width: 100% !important;
+  max-height: 5.5rem !important;
+  overflow: hidden !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  overflow-wrap: anywhere !important;
+  color: var(--ink) !important;
+  margin: 0 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ⑥ 组件修正：模板里长得对的区块，真实组件的 DOM 不一样，
+      模板那套规则压不住，这里按区块单独补（每条都带语言前缀）。
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* 6-0 公共资源整块：内容贴顶。
+       模板 .hr 是 align-items:center，竖排下整块被垂直居中，上面空出两百多像素。 */
+html[data-locale='mn'] .hr.hr {
+  align-items: flex-start !important;
+  align-content: flex-start !important;
+  justify-content: flex-start !important;
+}
+
+/* 6-1 公共资源：报数胶囊和条目内容全部顶端对齐。
+       原来 align-items:center —— 三个胶囊高度不同就被垂直居中，看着像错位。 */
+html[data-locale='mn'] .hr__side.hr__side { align-items: flex-start !important; }
+html[data-locale='mn'] .hr__counts.hr__counts { align-items: flex-start !important; }
+html[data-locale='mn'] .hr__counts.hr__counts > * { align-self: flex-start !important; }
+html[data-locale='mn'] .hr__item.hr__item { align-items: flex-start !important; }
+
+/* 6-2 侧栏头部：工具栏 / 退出 / 头像 / 名字 排成一条横线并顶端对齐
+       （= 模板 .side-nav__head 的样子。真实 DOM 里多包了一层 .side-nav__head，
+        见 MainView.vue；模板的 pair/logout 结构和 app 的不一样，这里按 app 的写） */
+html[data-locale='mn'] .side-nav__head.side-nav__head {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 0.5rem !important;
+  width: 100% !important;
+}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__tools {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: auto !important;
+  gap: 0.25rem !important;
+}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__tool {
+  width: 1.75rem !important;
+  height: 2.125rem !important;
+  padding: 0 !important;
+}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__user {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  height: auto !important;
+  gap: 0.375rem !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+  border-bottom: 0 !important;
+}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__user-row {
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 0.375rem !important;
+}
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__user-name {
+  max-height: 8.5rem !important;
+}
+/* 退出登录：排到头像左边，做成模板那颗浅绿竖胶囊 */
+html[data-locale='mn'] .side-nav__head.side-nav__head .side-nav__logout {
+  order: -1 !important;
+  align-self: flex-start !important;
+  margin: 0 !important;
+  width: 1.875rem !important;
+  height: 2.125rem !important;
+  padding: 0.125rem !important;
+  display: grid !important;
+  place-items: center !important;
+  writing-mode: vertical-rl !important;
+  text-orientation: mixed !important;
+  font-size: .62rem !important;
+  border: 0.0625rem solid #b6ea86 !important;
+  border-radius: 0.5rem !important;
+  background: #f0fbe4 !important;
+  color: var(--green-ink) !important;
+}
+
+/* 6-3 记忆曲线：整块回横排（模板是「标题 | 说明 | 间隔 | 横向条形图」一行），
+       只有文字保持竖排。原来整卡继承竖排，flex row 被翻成上下，柱子全挤成 6×11。 */
+html[data-locale='mn'] .srs {
+  writing-mode: horizontal-tb !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 0.875rem !important;
+  padding: 0.875rem 1rem !important;
+  border-radius: 1rem !important;
+}
+html[data-locale='mn'] .srs__head {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 0.625rem !important;
+}
+html[data-locale='mn'] .srs__title,
+html[data-locale='mn'] .srs__sub,
+html[data-locale='mn'] .srs__line {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  margin: 0 !important;
+}
+html[data-locale='mn'] .srs__title { font-size: .92rem !important; }
+html[data-locale='mn'] .srs__sub { max-height: 8rem !important; font-size: .7rem !important; }
+html[data-locale='mn'] .srs__line {
+  flex: 0 0 auto !important;
+  max-height: 12rem !important;
+  font-size: .74rem !important;
+  align-items: center !important;
+  gap: 0.25rem !important;
+}
+html[data-locale='mn'] .srs__presets {
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0.25rem !important;
+}
+html[data-locale='mn'] .srs-chip { writing-mode: vertical-lr !important; padding: 0.3125rem 0.125rem !important; }
+html[data-locale='mn'] .srs__chart {
+  writing-mode: horizontal-tb !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  height: auto !important;
+  min-width: 0 !important;
+  gap: 0.375rem !important;
+  padding: 0 1.5rem 0 0 !important;
+  border-bottom: 0 !important;
+}
+html[data-locale='mn'] .srs__bar {
+  width: var(--h, 6%) !important;
+  min-width: 0.375rem !important;
+  height: 0.6875rem !important;
+  flex: 0 0 auto !important;
+  border-radius: 0 0.3125rem 0.3125rem 0 !important;
+  background: linear-gradient(90deg, #8ee05a, var(--green)) !important;
+}
+html[data-locale='mn'] .srs__bar span {
+  writing-mode: horizontal-tb !important;
+  position: absolute !important;
+  left: 100% !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  margin: 0 0 0 0.3125rem !important;
+  font-size: .62rem !important;
+  color: var(--ink-faint) !important;
+  white-space: nowrap !important;
+}
+html[data-locale='mn'] .srs__grid {
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)) !important;
+  gap: 0.375rem 0.75rem !important;
+  margin-top: 0 !important;
+  min-width: 12rem !important;
+}
+html[data-locale='mn'] .srs__field {
+  display: grid !important;
+  grid-template-columns: 1fr auto !important;
+  align-items: center !important;
+  gap: 0.125rem 0.5rem !important;
+}
+html[data-locale='mn'] .srs__actions { display: flex !important; gap: 0.375rem !important; flex: 0 0 auto !important; }
+html[data-locale='mn'] .srs__more { align-self: flex-start !important; }
+
+/* 6-3b 会员态（按用户三张截图的要求）：
+       ① 第一行 = 标题/预设（截图②）在左，间隔说明 + 条形图（截图①）紧挨其右，
+          三者同一行、顶端对齐；
+       ② 第二行 = 截图③ 的四组滑杆 + 「全部参数」+ 按钮，全部改成纯竖排
+          （writing-mode:vertical-lr，range 滑杆也随之竖起来），
+          一行排开、每个元素顶端对齐。
+       用 CSS grid 直接摆放 .srs 的孩子（.srs__grid 用 display:contents 把四个
+       .srs__field 放出来），不依赖额外 DOM 包裹 —— zh/en 与未来重新打包后的 DOM
+       完全一致。第 3 列是 1fr，专门给图表留宽度；第 2 行的元素避开这一列。
+       .srs__grid--all 独占第三行并限高滚动，不冲散「一行」。
+       非会员态完全不触发，仍是模板那一行的样子。 */
+html[data-locale='mn'] .srs.srs--vip.srs--vip {
+  display: grid !important;
+  /* 2026-11-25 重排：所有「标签+滑块」组合连续排成一行（每行最多 4 个，
+     放不下折到下一行）、顶端对齐；按钮统一放在组合区右侧、垂直居中。
+     第一行标题/说明/图表很宽（竖排说明约 130px），若和字段共用列会把列
+     撑爆。解法：第一行三项各占一整行（第 1/2/3 行，grid-column:1/-1），
+     字段从第 4 行起用固定 4 列；每列 max-content 由字段决定，不再溢出。
+     字段行号用 nth-child 显式写出（共 11 项：主 4 + 全部 7）。 */
+  grid-template-columns: repeat(4, max-content) max-content max-content !important;
+  grid-auto-rows: auto !important;
+  align-items: start !important;
+  justify-content: start !important;
+  gap: 0.375rem 0.3125rem !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+/* ① 2026-11-25：head 与「接下来…间隔说明」同一行，说明在 head 右侧。
+       标题块内部顺序：标题 | 说明文字 | 预设按钮（说明夹在两者之间）。 */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__head {
+  grid-column: 1 / 4 !important;
+  grid-row: 1 !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 0.5rem !important;
+}
+/* head 里包着标题+说明的那个 <div>：摊平后二者成为 head 的直接 flex 项，
+   DOM 顺序正好是 标题 → 说明 → 预设按钮。
+   必须排除 .srs__presets —— 它自己也是 div，一旦被 contents 摊平，
+   它的 flex-direction:column 就失效，四个 chip 会横排成一行而不是竖排一列。 */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__head > div:not(.srs__presets) { display: contents !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__title,
+html[data-locale='mn'] .srs--vip.srs--vip .srs__sub {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+html[data-locale='mn'] .srs--vip.srs--vip .srs__presets {
+  flex: 0 0 auto !important;
+  /* 四个预设按钮竖排成一列（用户要求「像之前一样竖起来」） */
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0.25rem !important;
+}
+html[data-locale='mn'] .srs--vip.srs--vip .srs__line {
+  grid-column: 4 / 7 !important;
+  grid-row: 1 !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  max-height: 12rem !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  align-items: flex-start !important;
+  gap: 0.25rem !important;
+}
+html[data-locale='mn'] .srs--vip.srs--vip .srs__chart {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 0 3rem 0 0 !important;
+  gap: 0.375rem !important;
+}
+html[data-locale='mn'] .srs--vip.srs--vip .srs__bar { max-width: 100% !important; }
+/* ② 编辑区：两组字段都用 contents 摊平，11 个字段按 4 列一行、从第 4 行起排
+   （第 1 行 = 标题+间隔说明，第 2 行 = 图表，第 3 行留空作间隔） */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid,
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all { display: contents !important; }
+/* 主 4 项：第 4 行 1..4 列 */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid:not(.srs__grid--all) > .srs__field:nth-child(1) { grid-column: 1 !important; grid-row: 4 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid:not(.srs__grid--all) > .srs__field:nth-child(2) { grid-column: 2 !important; grid-row: 4 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid:not(.srs__grid--all) > .srs__field:nth-child(3) { grid-column: 3 !important; grid-row: 4 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid:not(.srs__grid--all) > .srs__field:nth-child(4) { grid-column: 4 !important; grid-row: 4 !important; }
+/* 全部参数 7 项：第 5 行 1..4 列、第 6 行 1..3 列 */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all > .srs__field:nth-child(1) { grid-column: 1 !important; grid-row: 5 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all > .srs__field:nth-child(2) { grid-column: 2 !important; grid-row: 5 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all > .srs__field:nth-child(3) { grid-column: 3 !important; grid-row: 5 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all > .srs__field:nth-child(4) { grid-column: 4 !important; grid-row: 5 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all > .srs__field:nth-child(5) { grid-column: 1 !important; grid-row: 6 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all > .srs__field:nth-child(6) { grid-column: 2 !important; grid-row: 6 !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all > .srs__field:nth-child(7) { grid-column: 3 !important; grid-row: 6 !important; }
+/* 按钮：字段区右侧（第 5/6 列），跨第 4..6 行垂直居中 */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__more { grid-column: 5 !important; grid-row: 4 / 7 !important; align-self: center !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__actions { grid-column: 6 !important; grid-row: 4 / 7 !important; align-self: center !important; }
+html[data-locale='mn'] .srs--vip.srs--vip .srs__field {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  /* 给一竖列文字留够宽度（标签/滑块/数值是竖着叠的一列，宽约一字幅），
+     13px 时竖排文字会互相压字。 */
+  min-width: 2.4rem !important;
+  max-height: 13rem !important;
+  gap: 0.25rem !important;
+  font-size: .7rem !important;
+}
+html[data-locale='mn'] .srs--vip.srs--vip .srs__label,
+html[data-locale='mn'] .srs--vip.srs--vip .srs__val {
+  white-space: nowrap !important;
+  font-size: .7rem !important;
+  line-height: 1.15 !important;
+}
+/* 竖排滑杆：Chromium 下 writing-mode:vertical-lr + direction:rtl 把轨道转成竖向 */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__field input[type='range'] {
+  writing-mode: vertical-lr !important;
+  direction: rtl !important;
+  width: 1rem !important;
+  height: 6rem !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  accent-color: #58cc02 !important;
+  margin: 0 !important;
+}
+html[data-locale='mn'] .srs--vip.srs--vip .srs__more,
+html[data-locale='mn'] .srs--vip.srs--vip .srs-btn {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  white-space: nowrap !important;
+  font-size: .66rem !important;
+  padding: 0.3125rem 0.1875rem !important;
+  line-height: 1.2 !important;
+  height: auto !important;
+}
+html[data-locale='mn'] .srs--vip.srs--vip .srs__more {
+  /* 与保存/恢复默认按钮一起，在字段区右侧垂直居中（旧值 start 会把它顶到最上面） */
+  align-self: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  /* 「全部参数（11 项）」是虚线文字按钮：竖排后下划线跑到左侧，和字之间有
+     一段空隙、上下也各留了内边距，看起来松松垮垮。收紧字号 / 行距 / 内边距，
+     并让虚线下划贴近文字。 */
+  font-size: .6rem !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  letter-spacing: 0 !important;
+  /* 竖排文字的「下划线」落在字列左侧：offset 归零、厚度压到 1px，
+     虚线就贴着字，不再像截图里那样隔开一截。 */
+  text-underline-offset: 0 !important;
+  text-decoration-thickness: 0.0625rem !important;
+}
+html[data-locale='mn'] .srs--vip.srs--vip .srs__actions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 0.375rem !important;
+  flex: 0 0 auto !important;
+}
+/* grid--all 已改为 contents：原来「独占第 3 行 + 限高滚动 + 虚线分隔」是截图里
+   下方那组滑块和上面断开、中间空一大截的原因，这里全部取消。 */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__grid--all {
+  border-top: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+/* 说明文字独占字段区最后一行，不挤进「一行组合」里 */
+html[data-locale='mn'] .srs--vip.srs--vip .srs__note {
+  /* 说明文字原本横排、横跨多列，min-content 会把列撑到 141px，
+     连带字段区整行溢出卡片。改成竖排窄列（限高折行）就不撑列宽了。 */
+  grid-column: 1 / 5 !important;
+  grid-row: 7 !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  max-height: 10rem !important;
+  width: auto !important;
+  font-size: .62rem !important;
+  line-height: 1.4 !important;
+}
+
+/* 6-4b 错词本卡片：内容别顶出卡边。
+       注意：模板里这些类都是「双类名 + !important」（.weak-card.weak-card），
+       这里必须同样写双类，单类压不过它。
+       竖排下两个按钮并排会横向吃掉一截宽度，卡片撑不住就溢到边框外面，
+       这里把按钮改成上下两颗，卡片按列宽收进去。 */
+html[data-locale='mn'] .weak-card.weak-card {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  justify-content: flex-start !important;
+  align-content: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 0.5rem !important;
+}
+html[data-locale='mn'] .weak-card__num.weak-card__num { font-size: 1.3rem !important; }
+html[data-locale='mn'] .weak-card__key.weak-card__key { font-size: .66rem !important; }
+html[data-locale='mn'] .weak-card__note.weak-card__note {
+  font-size: .62rem !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+}
+html[data-locale='mn'] .weak-card__btns.weak-card__btns > .mini-btn {
+  font-size: .58rem !important;
+  padding: 0.1875rem 0.125rem !important;
+  line-height: 1.2 !important;
+}
+html[data-locale='mn'] .weak-card__btns.weak-card__btns {
+  writing-mode: horizontal-tb !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0.25rem !important;
+}
+html[data-locale='mn'] .weak-card__btns.weak-card__btns > .mini-btn {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+}
+
+/* 6-4c 背单词（.study-line）：模板没有这个区块，真实 DOM 是
+         [小标题] [说明] [按钮] 三块各自占满列宽、竖着叠，
+         按钮本身还是横条（宽 50×高 24，里面塞竖排白字，很挤）。
+         按截图要求改成一条横线、顶端对齐：
+           · 小标题（背单词）在最左，说明紧跟其右；
+           · 按钮竖起来（writing-mode: vertical-lr，盒子随文字变窄变高），
+             贴在说明右侧。
+         视图窄时说明会自己往右折列，不会把按钮挤出去。
+         只加语言前缀，中文 / EN 完全不受影响。 */
+html[data-locale='mn'] .study-line {
+  writing-mode: horizontal-tb !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 0.75rem !important;
+  /* 与上面「今日单词卡」拉开一点距离：原来两块几乎贴在一起，
+     说明文字最长的那一列还会顶到卡片下边缘里。 */
+  margin-top: .75rem !important;
+  padding-top: .25rem !important;
+}
+/* 竖排 inline-block 在行内按 vertical-align:middle 对齐时，个子高的那列会被
+   往上顶出行盒（截图里有一列戳进上面的卡片）。改 top 后所有列都从行顶起。 */
+html[data-locale='mn'] .study-line .mn-run {
+  vertical-align: top !important;
+}
+html[data-locale='mn'] .study-line > .panel__lead,
+html[data-locale='mn'] .study-line > .panel__note {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+/* 按钮：竖排窄胶囊。panel__fs 原样式带 margin-left:auto（本意是顶到面板右上角），
+   在横排里会把它甩到最右，这里归零；宽度交给文字撑。 */
+html[data-locale='mn'] .study-line > .panel__fs {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  display: inline-block !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  white-space: nowrap !important;
+  padding: 0.375rem 0.25rem !important;
+  border-radius: 0.5rem !important;
+  font-size: .66rem !important;
+  line-height: 1.2 !important;
+  letter-spacing: normal !important;
+  align-self: flex-start !important;
+}
+
+/* 6-5 学习面板：三列各自流式竖排（2026-11-25 重写）。
+   以前是第 1/3 列 display:contents 摊平成网格项，再把「背单词」「个人记录」
+   「错词本」用 grid-row 硬塞进第 2 列。网格行是跨列共享的 —— 第 1 列那张很高的
+   单词卡会把整行撑高，于是「背单词」压在「今日记录」上、「错词本」被顶到几百 px
+   之外，看起来就是三块挤在一起、下面还空一大片。
+   现在「背单词」直接写进第 2 列的 DOM（MainView.vue），三列各是一个 flex 列，
+   块与块在同一列里自然向下排、间距统一：
+     第 1 列 今天的任务 / 今日单词卡
+     第 2 列 今日记录 / 背单词 / 个人记录 / 错词本
+     第 3 列 记忆曲线
+   不再有跨列摆放，也就不可能互相压住。 */
+html[data-locale='mn'] .panel__body > .panel__cols {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-auto-rows: auto !important;
+  align-items: start !important;
+  gap: 0.875rem !important;
+}
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0.75rem !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+/* 一列里的每一块：不放大、不缩、不自己加外边距，间距只由上面那条 gap 决定 */
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .task-line,
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .wordcard-line,
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .record-line,
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .study-line,
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .personal-line,
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .weakcard-line {
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  justify-content: flex-start !important;
+}
+/* 小节标题的 margin-top（1.2rem / 1.6rem）会叠在列间距上，块和块之间就一宽一窄；
+   三块现在靠列间距对齐，标题的上边距一律归零。 */
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col .panel__lead {
+  margin-top: 0 !important;
+}
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .study-srs {
+  margin-top: 0 !important;
+  align-self: stretch !important;
+}
+
+/* 6-4a 个人记录这一列现在多挂了「错词本」，不能再让它 stretch 撑满
+       （撑满会把错词本推到列底，中间空一大块） */
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .personal-line,
+html[data-locale='mn'] .panel__body > .panel__cols > .panel__col > .weakcard-line {
+  flex: 0 0 auto !important;
+}
+
+/* 6-4 个人记录：数值（11天 / 1小时5分钟）必须是一根竖线到底，
+       不能被拆成「11 | 天」两列。标签也一样，不再半路折到第二列。 */
+html[data-locale='mn'] .personal-lines { align-items: flex-start !important; }
+html[data-locale='mn'] .personal-lines .line { align-items: center !important; justify-content: flex-start !important; }
+/* 模板给标签和数值都限了高（.line__key 6rem / .line__key .mn-run 6rem /
+   .line__val height 1.5rem）。竖排下"高度"就是"这一列能有多长"，
+   限高 = 写满就被折到右边另起一列 —— 于是「累计打卡」变两列、
+   「1 小时 9 分钟」拆成 1 和 9 两根。
+   这里把高度限制全部撤掉，让每个标签真的是一竖到底（卡片跟着变高，
+   和「今日记录」那四张卡的观感一致）。 */
+html[data-locale='mn'] .personal-lines .line__key,
+html[data-locale='mn'] .personal-lines .line__key .mn-run {
+  max-height: none !important;
+  height: auto !important;
+}
+html[data-locale='mn'] .personal-lines .line__val {
+  height: auto !important;
+  max-height: none !important;
+}
+/* 时长那种「1 小时 9 分钟」是多段拼的，每段一个 .mn-run；竖排下会被
+   当成并列的两列。这里让它们退回行内，顺着同一列往下写。 */
+html[data-locale='mn'] .personal-lines .line__val .mn-run,
+html[data-locale='mn'] .personal-lines .line__val > span {
+  display: inline !important;
+  writing-mode: vertical-lr !important;
+}
+html[data-locale='mn'] .personal-lines .line__key {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  white-space: nowrap !important;
+  display: block !important;
+}
+html[data-locale='mn'] .personal-lines .line__val {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  white-space: nowrap !important;
+  display: block !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  color: var(--ink) !important;
+}
+
+/* 6-4d 个人记录：整张卡改成一根竖线（对齐「今日记录」参考图）。
+   6-4 那组选择器写的是 .personal-lines .line__val（两个类），压不过模板的
+   .personal-lines.personal-lines .line__val（三个类）+ !important —— 所以模板的
+   height:1.5rem / display:flex / writing-mode:horizontal-tb 一直在生效：
+   数字横排、单位 .mn-run 竖排，就成了截图里「11 | 天」「1 | 9 | 小时」拆列。
+   这里类名全部加倍，真正覆盖；再把 .line 本身改成竖排 flex row ——
+   writing-mode 会把 flex 主轴转成从上往下，标签、数字、单位顺着同一列写到底。 */
+html[data-locale='mn'] .personal-lines.personal-lines .line {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  flex: 0 0 auto !important;
+  gap: .35rem !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: .625rem .375rem !important;
+}
+html[data-locale='mn'] .personal-lines.personal-lines .line__key.line__key,
+html[data-locale='mn'] .personal-lines.personal-lines .line__val.line__val {
+  display: block !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  white-space: nowrap !important;
+  height: auto !important;
+  max-height: none !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  vertical-align: top !important;
+}
+/* 数值里的数字是裸文本、单位是 .mn-run；全改成行内并继承竖排，
+   它们才会排在同一列（时长那种多段也是一样）。 */
+html[data-locale='mn'] .personal-lines.personal-lines .line__val.line__val .mn-run,
+html[data-locale='mn'] .personal-lines.personal-lines .line__val.line__val > span,
+html[data-locale='mn'] .personal-lines.personal-lines .line__val--dur.line__val--dur > * {
+  display: inline !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  vertical-align: baseline !important;
+}
+
+/* 6-6 查词结果（2026-11-25）：词典释义竖起来、放到词头右侧。
+   模板把 .entry__meaning 强制 horizontal-tb（中文释义须可读），
+   但用户要求蒙文界面下释义竖排，和词头并排（词头左、释义右）。
+   只作用于标准词典的 .entry--dict；自己的词库条目不动。 */
+html[data-locale='mn'] .entry--dict.entry--dict {
+  display: grid !important;
+  grid-template-columns: max-content minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 0.625rem !important;
+}
+html[data-locale='mn'] .entry--dict.entry--dict > .entry__top {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0.25rem !important;
+  min-width: 0 !important;
+}
+html[data-locale='mn'] .entry--dict.entry--dict > .entry__meaning--runs {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  max-height: 14rem !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  line-height: 1.6 !important;
+}
+
+/* 6-7 主题互通（2026-11-25）：让蒙文界面的文字/强调色/边框/背景跟着
+   「界面风格」皮肤走，和中文/英文界面用同一套主题。
+   模板把 --ink / --green-ink / --line 等钉成固定值，所以切皮肤时蒙文界面
+   文字颜色不变、看着像"主题失效"。这里在非 Aero 皮肤下把这些变量改指向
+   skins.css 的令牌（--brand-accent-* 是 skins 专门留的接口）。
+   Aero 不触发 —— 保持原来的样子一行不改。 */
+html[data-locale='mn'][data-skin]:not([data-skin='aero']) {
+  --green: var(--brand-accent, #58cc02) !important;
+  --green-deep: var(--brand-accent-ink, #46a302) !important;
+  --green-ink: var(--brand-accent-ink, #3f8f02) !important;
+  --ink: var(--read-fg, #24313f) !important;
+  --ink-soft: var(--read-fg-2, #5a6b7d) !important;
+  --ink-faint: var(--read-fg-3, #8a97a5) !important;
+  --line: var(--sk-card-border-color, #e3eaf2) !important;
+}
+/* 蒙文界面里的蓝绿竖线、选中态等写死的绿色，也换成当前主题强调色 */
+html[data-locale='mn'][data-skin]:not([data-skin='aero']) .side-nav__item.side-nav__item.is-active {
+  color: var(--brand-accent-ink, #35780a) !important;
+}
+html[data-locale='mn'][data-skin]:not([data-skin='aero']) .mn-run.mn-run {
+  background: var(--sk-mn-bg, transparent) !important;
+  border-left-color: var(--brand-accent-line, var(--sk-mn-border, transparent)) !important;
+}
+/* 背景：蒙文界面的页面底跟随皮肤（body 的 --sk-page-bg 规则在 skins.css，
+   这里补一条更高优先级，确保蒙文层的 body 规则不盖掉它）。 */
+html[data-locale='mn'][data-skin]:not([data-skin='aero']) body {
+  background-color: var(--sk-page-bg) !important;
+  background-image: var(--sk-page-image) !important;
+  background-attachment: fixed !important;
+}
+
+/* 6-8 今日单词卡的控制条（2026-11-25）：竖起来，放到单词卡右侧。
+   模板把 .wcard 排成「卡片在上、← 1/8 → 翻面 一排按钮在下」。
+   这里把 .wcard 变成一行：卡片 flex:1 在左，控制条在右；控制条自身
+   flex-column，按钮文字也转竖排 —— 竖排里 ← 会转成 ↑、→ 转成 ↓，
+   正好对上「上一张 / 下一张」在竖排界面里的方向。 */
+html[data-locale='mn'] .wcard {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: .6rem !important;
+}
+html[data-locale='mn'] .wcard__stage {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+html[data-locale='mn'] .wcard__nav {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .4rem !important;
+}
+html[data-locale='mn'] .wcard__nav .wcard__btn,
+html[data-locale='mn'] .wcard__nav .wcard__pos {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  white-space: nowrap !important;
+  line-height: 1.1 !important;
+  letter-spacing: .05em !important;
+}
+html[data-locale='mn'] .wcard__nav .wcard__btn {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: .4rem .3rem !important;
+}
+
+/* 6-9 面板标题栏的「全屏」按钮（2026-11-25）：文字竖排。
+   .panel__head 是横排 flex（面板号 / 标题 / 全屏），全屏按钮靠 margin-left:auto
+   顶到最右；它里面的文字原来还是横排，放在整套竖排界面里就显得突兀。
+   这里把按钮自己转成竖排窄胶囊：宽度交给文字撑、高度随字数；标题栏改成垂直居中，
+   否则 baseline 对齐碰上竖排文字会把按钮顶到标题下方。 */
+html[data-locale='mn'] .panel__head {
+  align-items: center !important;
+}
+/* 皮肤层给标题栏按钮写了 padding/font-size（带 !important，权重 0,5,1），
+   所以这里再补一条带 [data-skin] 的规则（0,6,1）专管尺寸，否则竖排胶囊仍被撑宽。 */
+html[data-locale='mn'][data-skin] .panel__head.panel__head > .panel__fs.panel__fs,
+html[data-locale='mn'] .panel__head > .panel__fs.panel__fs {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  width: auto !important;
+  height: auto !important;
+  display: inline-block !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  white-space: nowrap !important;
+  padding: .5rem .3rem !important;
+  border-radius: .5rem !important;
+  font-size: .68rem !important;
+  line-height: 1.2 !important;
+  letter-spacing: normal !important;
+}
+
+/* 6-10 「输入分享码」弹窗（2026-11-25）：横排表单改成竖排一列一列。
+   原来弹窗是竖向堆叠的窄卡片（标题 / 副标题 / 横长的码牌 / 提示 / 按钮），
+   在竖排界面里整块还是横着长的。现在改成一张横向卡片，从左到右按阅读顺序
+   排成若干竖列：
+     标题 | 副标题 | 竖起来的码牌 | 提示 | 取消·打开
+   标题和副标题并排（副标题在右）；码牌转 90°（writing-mode: vertical-lr）变成
+   窄高的竖条，ABCD-EFGH 自上而下；按钮列在码牌右侧。关闭按钮脱离文档流钉在右上角，
+   否则它会跟着标题列一起被推来推去。 */
+html[data-locale='mn'] .scd.scd {
+  width: auto !important;
+  max-width: 92vw !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 1.1rem !important;
+  position: relative !important;
+}
+/* 标题 + 副标题：两列并排，副标题在右 */
+html[data-locale='mn'] .scd-head.scd-head {
+  flex: 0 0 auto !important;
+  display: block !important;
+  padding: 0 1.6rem 0 0 !important;
+}
+html[data-locale='mn'] .scd-head > div {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: .8rem !important;
+}
+html[data-locale='mn'] .scd-title.scd-title,
+html[data-locale='mn'] .scd-sub.scd-sub {
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+html[data-locale='mn'] .scd-close.scd-close {
+  position: absolute !important;
+  top: .9rem !important;
+  right: .9rem !important;
+  margin: 0 !important;
+}
+/* 码牌：竖起来 —— 窄高、虚线、等宽字自上而下 */
+html[data-locale='mn'] .scd-input.scd-input {
+  flex: 0 0 auto !important;
+  width: 3.2rem !important;
+  height: 13rem !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  padding: .6rem .5rem !important;
+  font-size: 1.1rem !important;
+  letter-spacing: .14em !important;
+  text-align: center !important;
+}
+html[data-locale='mn'] .scd-hint.scd-hint {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+/* 按钮列：原来的顶部分隔线在横排里会变成一道竖线压在最上面，去掉 */
+html[data-locale='mn'] .scd-actions.scd-actions {
+  flex: 0 0 auto !important;
+  border-top: 0 !important;
+  padding-top: 0 !important;
+  align-self: center !important;
+}
+
+/* 6-11 操作提示浮层 .toast（2026-11-25）：横长条改成竖排窄条。
+   .toast 在 MainView.vue 里是 scoped 样式：固定在底部居中、padding .6/1.1rem、
+   max-width 28rem 的一条横消息。在整页竖排的界面里它仍然横着读，很突兀。
+   这里只覆盖排版，位置（left 50% / bottom 2rem / translateX(-50%) / toast-in 动画）
+   全部沿用组件里的，不另写：
+     - writing-mode: vertical-rl —— 中文竖排习惯，万一要换行，第一列在最右；
+     - 尺寸由高度决定：去掉 max-width，改 max-height（视口不足时自动换列，不会顶出屏幕）；
+     - padding 上下多、左右少：竖排里上下是行的两端；
+     - 字号略放大、加字距，单列窄条才不会糊成一条。
+   注：不要加 text-combine-upright —— 实测会把整串挤成一个直立方块，高度直接塌掉。 */
+html[data-locale='mn'] .toast.toast {
+  writing-mode: vertical-rl !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  max-width: none !important;
+  max-height: min(70vh, 26rem) !important;
+  padding: 1.1rem .62rem !important;
+  font-size: .9rem !important;
+  line-height: 1.45 !important;
+  letter-spacing: .08em !important;
+  border-radius: .6rem !important;
+  overflow: hidden !important;
+}
+/* 6-12 页面蒙文校对（CopyView / .cv-*，2026-11-25）：底部动作条挪到右侧，
+   变成一整列竖按钮。
+   组件原本是竖向三段：头 / 中间（左区域 + 右清单）/ 底部窄条 .cv-bar。
+   这里把 .cv 改成两列网格：左列装头 + 中间，右列（跨满两行）就是动作条，
+   按钮各自 writing-mode: vertical-lr，从上往下排、整列垂直居中。
+   右侧留 2.8rem 的 padding：mn 界面里 .appfoot 变成 fixed 的竖排脚注，
+   钉在视口右边（约 34px 宽），不留位置动作条会被它压住。
+
+   顺带修掉一个必现的塌陷：头部说明 .cv-head__sub 是两句长蒙文，竖排后
+   变成一根 600+px 的长柱，把 .cv-body 挤成 0 高（清单整块看不见）。
+   现在说明改成横排 flex、每个 .mn-run 限高 6rem（自动折成几列短柱），
+   头部从 677px 收到 138px，清单能正常显示、内部自己滚动。 */
+html[data-locale='mn'] .cv {
+  padding-right: 2.8rem !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  column-gap: .7rem !important;
+  row-gap: .6rem !important;
+}
+html[data-locale='mn'] .cv-head { grid-column: 1 !important; grid-row: 1 !important; }
+html[data-locale='mn'] .cv-body { grid-column: 1 !important; grid-row: 2 !important; }
+
+/* 动作条 → 右侧竖导轨 */
+html[data-locale='mn'] .cv-bar.cv-bar {
+  grid-column: 2 !important;
+  grid-row: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .55rem !important;
+  padding: .5rem .35rem !important;
+  max-height: 100% !important;
+  overflow-y: auto !important;
+}
+html[data-locale='mn'] .cv-bar__acts {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: .35rem !important;
+}
+html[data-locale='mn'] .cv-bar__acts .cv-btn {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  -webkit-text-orientation: mixed !important;
+  white-space: nowrap !important;
+  padding: .45rem .3rem !important;
+  font-size: .72rem !important;
+  line-height: 1.2 !important;
+}
+html[data-locale='mn'] .cv-bar__n,
+html[data-locale='mn'] .cv-bar__saved {
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  white-space: nowrap !important;
+}
+
+/* 头部说明：别再长成一根柱子把页面挤塌 */
+html[data-locale='mn'] .cv-head__sub.cv-head__sub {
+  max-width: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: .6rem !important;
+}
+html[data-locale='mn'] .cv-head__sub .mn-run { max-height: 6rem !important; }
+
+
+/* ═══════════ ⑦ 分辨率自适应：每个模块随视口等比缩放 ══════════════════
+   scalePx() 已把模板与兼容层里的 px 常量换成 16px 基准的 rem；
+   这里只改根字号，所有模块（宽度/高度/间距/字号/圆角/边框）一起联动。 */
+html[data-locale='mn'][data-locale='mn'] {
+  --mn-fit: 1;
+  font-size: clamp(9px, calc(min(calc((100vw - 10px) * 16 / 1490), calc((100vh - 10px) * 16 / 950)) * var(--mn-fit)), 30px) !important;
+}
+
+/* 641–1150px：模板自己的断点会把「公共资源」折成一整行，内容比宽屏多一行，
+   等比缩放后再乘 0.93，避免底部留一截需要滚动。 */
+@media (min-width: 641px) and (max-width: 1150px) {
+  html[data-locale='mn'][data-locale='mn'] { --mn-fit: .93 !important; }
+}
+
+/* 超窄窗口（<=640px 走移动抽屉）：别让缩放把字号压到看不清，
+   同时让内容自己纵向排，不再强行挤三列。 */
+@media (max-width: 640px) {
+  html[data-locale='mn'][data-locale='mn'] { font-size: 12px !important; }
+  html[data-locale='mn'] .panel__body > .panel__cols.panel__cols {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+  }
+  html[data-locale='mn'] .panel__body > .panel__cols > .panel__col.panel__col:nth-child(1),
+  html[data-locale='mn'] .panel__body > .panel__cols > .panel__col.panel__col:nth-child(2),
+  html[data-locale='mn'] .panel__body > .panel__cols > .panel__col:nth-child(3) > .weakcard-line.weakcard-line,
+  html[data-locale='mn'] .panel__body > .panel__cols > .panel__col:nth-child(3) > .study-srs.study-srs {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+}
+
+/* 矮窗口：高度项已经主导缩放，这里兜底允许面板内部纵向滚动，
+   避免极端比例（如 1920×600）时内容被裁掉。 */
+html[data-locale='mn'] .panel.panel { overflow-y: auto !important; }

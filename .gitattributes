@@ -1,0 +1,27 @@
+# 默认全部按 LF 存储，仅在检出时按平台转换
+* text=auto eol=lf
+
+# Windows 批处理必须是 CRLF，否则 cmd.exe 会解析错乱
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Shell 脚本保持 LF，否则容器/WSL 里会报 bad interpreter
+*.sh    text eol=lf
+
+# 二进制：不做行尾转换、不做 diff
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.ttf   binary
+*.woff  binary
+*.woff2 binary
+*.pdf   binary
+*.zip   binary
+*.db    binary
+*.traineddata binary
+
+# 文档 / 设计稿在 GitHub 上按语言统计
+*.md    linguist-documentation

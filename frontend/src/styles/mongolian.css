@@ -1,0 +1,180 @@
+/**
+ * 蒙古文统一显示层 —— 全站蒙文块的唯一排版出处。
+ *
+ * 传统蒙古文是**连写草书**：字母按词首/词中/词尾自动变形，靠中间的"字干"
+ * 连成一条脊。所以显示格式不能像汉字那样随便调，下面几条是硬约束：
+ *
+ *   1. 字体只能从 --font-mn 来，且必须是支持蒙古文 OpenType（init/medi/fina/isol）
+ *      的字体。混入不含蒙文码位的字体，浏览器会逐字回退 —— 一个词里出现两种
+ *      字体，连写立刻断掉。
+ *   2. letter-spacing 必须锁死为 normal。字距是"字与字之间的距离"，蒙文的字
+ *      是连着的，拉开就等于把脊剪断。要稀疏只能调词距（word-spacing）。
+ *   3. font-feature-settings / font-variant-ligatures 必须是 normal，
+ *      不能继承到 none —— 那会直接关掉变形和连字。
+ *   4. 断行只能发生在词边界。word-break: break-all / overflow-wrap: anywhere
+ *      会把词从中间劈开，前后两截各自取词尾形/词首形，语义都变了。
+ *      MnText 用 <wbr /> 在 U+202F 之后给断点，那是唯一合法的断点来源。
+ *   5. 蒙文块一律竖排（vertical-lr）：从上到下成列，列从左到右 —— 这是传统
+ *      蒙文的方向，和中文竖排（列从右到左）相反，别照搬中文那套。
+ *
+ * 尺寸按三档统一（--mn-fs-1/2/3），块内所有间距都用 em，跟着字号一起缩放；
+ * 字号倍率走 zoom（蒙文块是竖排 inline-block，只改 font-size 会只放大字、
+ * 不放大框，字会挤出框外）。zoom 只允许在"缩放根"上生效一次，嵌套的
+ * .mn-run 必须归 1，否则 1.3 × 1.3 会叠成 1.69。
+ *
+ * 新增蒙文块时：把类名加进下面的 ROOTS 列表和对应尺寸档，不要另写一套
+ * font-family / writing-mode。
+ *
+ * 首屏那句粒子文字（canvas/particleText.ts）画不了 CSS，但参数取自同一处：
+ * 字体 --font-mn、字重 --mn-weight、词距 --mn-word、列距 --mn-col，
+ * 词切分走 utils/mongolian.ts 的 mnLayoutWords()（标点不落列首、后缀不拆词）。
+ * 也就是说改这几个变量，首屏和查词页一起变 —— 不要在 canvas 里再写一套 1.5 之类的常数。
+ */
+
+:root {
+  /* 蒙文字体栈：内置白体打头，后面是系统里常见的蒙文字体，最后兜底中文 */
+  --font-mn: "Mongolian Baiti", "Mongolian White", "Noto Sans Mongolian", "Menk Hawang",
+    "Microsoft YaHei", "PingFang SC", sans-serif;
+  --mn-weight: 400;
+  /* 词距：只拉开词与词（U+0020），绝不碰词内字母。
+     注意：word-spacing 不作用于 U+202F（蒙文词界），纯蒙文的词距 = NNBSP 字宽，
+     这个变量只影响中蒙/英蒙交界处的真正空格。详见 蒙古文显示规范.md */
+  --mn-word: 0.3em;
+  /* 列距：竖排的"行距" = 列与列的间隔（由 line-height 承担） */
+  --mn-col: 1.4;
+  /* 三档字号：正文 / 词条标题 / 认词大屏 */
+  --mn-fs-1: 1rem;
+  --mn-fs-2: 1.2rem;
+  --mn-fs-3: 1.6rem;
+}
+
+/* ── ① 统一书写模式与整形参数 ─────────────────────────────────
+   ROOTS 里的类名 = 所有"整块蒙文"的容器；.mn-run 是 MnText 产出的段。
+   注意 !important：组件的 <style scoped> 在静态 CSS 之后注入，
+   不用它就压不住各页面写死的 writing-mode / letter-spacing。 */
+html body .mn-run,
+html body .detail__mn,
+html body .detail__mn--words,
+html body .entry__text,
+html body .note-blocks__mn,
+html body .word-popup__word,
+html body .wb-note__mn,
+html body .wb-item__text,
+html body .wcard__mn,
+html body .sm__word,
+html body .share-entry__mn,
+html body .share-detail__mn,
+html body .pub-card__text,
+html body .gr-ex__mn,
+html body .wb-translit__mn,
+html body .wb-word-input,
+html body .wb-vtextarea,
+html body .type-preview__mn,
+html body .read-preview__word,
+html body .enter-btn__mn {
+  font-family: var(--font-mn) !important;
+  font-weight: var(--mn-weight) !important;
+  font-style: normal !important;
+  /* 整形开关：显式写 normal，防止被祖先的 none 关掉 */
+  font-kerning: normal !important;
+  font-variant-ligatures: normal !important;
+  font-feature-settings: normal !important;
+  /* 字距锁死 —— 这是蒙文连写的命门，见文件头第 2 条 */
+  letter-spacing: normal !important;
+  /* 只拉开词间，不动词内 */
+  word-spacing: var(--mn-word) !important;
+  line-height: var(--mn-col) !important;
+  writing-mode: vertical-lr !important;
+  text-orientation: mixed !important;
+  text-transform: none !important;
+  /* 断行：只在词边界（MnText 的 <wbr />），禁止词内硬断 */
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+/* ── ② 缩放只算一次 ─────────────────────────────────────────── */
+html body :is(
+  .detail__mn,
+  .detail__mn--words,
+  .entry__text,
+  .note-blocks__mn,
+  .word-popup__word,
+  .wb-note__mn,
+  .wb-item__text,
+  .wcard__mn,
+  .sm__word,
+  .share-entry__mn,
+  .share-detail__mn,
+  .pub-card__text,
+  .gr-ex__mn,
+  .wb-translit__mn,
+  .wb-word-input,
+  .type-preview__mn
+) {
+  zoom: var(--mn-scale, 1.3) !important;
+}
+/* 不在上述容器里的散装 .mn-run（中文段落里的蒙文短语）自己缩放 */
+html body .mn-run {
+  zoom: var(--mn-scale, 1.3) !important;
+}
+/* 已经缩放过的容器内部，蒙文后代不再乘第二次 */
+html body :is(
+  .detail__mn,
+  .detail__mn--words,
+  .entry__text,
+  .note-blocks__mn,
+  .word-popup__word,
+  .wb-note__mn,
+  .wb-item__text,
+  .wcard__mn,
+  .sm__word,
+  .share-entry__mn,
+  .share-detail__mn,
+  .pub-card__text,
+  .gr-ex__mn,
+  .wb-translit__mn,
+  .wb-word-input,
+  .type-preview__mn
+) :is(.mn-run, .detail__mn, .detail__mn--words, .word-link) {
+  zoom: 1 !important;
+}
+
+/* ── ③ 尺寸三档 ───────────────────────────────────────────────
+   同一档里的块字号相同 —— 之前 0.85/0.88/0.95/1.05 各写一个值，
+   同样是"例句里的蒙文"，在词卡和查词结果里却不一样大。 */
+html body .detail__mn,
+html body .detail__mn--words,
+html body .note-blocks__mn,
+html body .wb-note__mn,
+html body .wcard__mn,
+html body .share-entry__mn,
+html body .share-detail__mn,
+html body .pub-card__text,
+html body .gr-ex__mn,
+html body .read-preview__word {
+  font-size: var(--mn-fs-1) !important;
+}
+html body .entry__text,
+html body .wb-item__text,
+html body .word-popup__word,
+html body .wb-translit__mn,
+html body .type-preview__mn,
+html body .enter-btn__mn {
+  font-size: var(--mn-fs-2) !important;
+}
+html body .sm__word {
+  font-size: var(--mn-fs-3) !important;
+}
+/* .mn-run 只继承所在块的字号：自己在词卡 / 词条 / 例句里不另设字号，
+   否则会出现"同一个块里外两层字号不同"的错位。 */
+html body .mn-run {
+  font-size: 1em !important;
+}
+
+/* 直接写字（不是 MnText）的蒙文块：inline 元素上 writing-mode 不生效，
+   必须变成 inline-block 才会竖起来。 */
+html body .read-preview__word {
+  display: inline-block;
+  max-height: 6em;
+  vertical-align: top;
+}
