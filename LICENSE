@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 <YOUR NAME>
+Copyright (c) 2026 王嘉宁, 赵布日古德 (Zhao Burgud)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,7 +22,8 @@ SOFTWARE.
 
 ---
 
-上面这条 MIT 只覆盖**代码**。以下内容不在授权范围内，见 NOTICE.md：
-- docs/design/ 下的设计文档
-- 词库、语法库、课程数据
-- frontend/src/assets/fonts/ 下的字体文件
+上面这条 MIT 只覆盖本仓库的**代码**。以下内容不在 MIT 范围内：
+
+- docs/design/ 下的设计文档 —— 保留所有权利，转载或商用请联系作者
+- 词库、语法库、课程数据 —— 保留所有权利
+- frontend/src/assets/fonts/ 下的字体 —— Noto Sans Mongolian，按 SIL Open Font License 1.1 授权，详见 NOTICE.md

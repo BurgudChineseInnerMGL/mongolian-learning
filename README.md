@@ -115,12 +115,16 @@ cd frontend && pnpm dev             # Vite dev server，/api 代理到 8787
 
 ---
 
+## 作者
+
+**王嘉宁 · 赵布日古德（Zhao Burgud）**
+
 ## 安全
 
 发现安全问题请读 [SECURITY.md](SECURITY.md)，**不要**开公开 issue。
 
 ## 许可
 
-代码以 [MIT](LICENSE) 授权。
+代码以 [MIT](LICENSE) 授权，版权归作者所有。
 
-**注意**：`docs/design/` 里的设计文档、词库数据、以及 `frontend/src/assets/fonts/` 下的字体不适用 MIT——详见 [NOTICE.md](NOTICE.md)。
+**注意**：`docs/design/` 里的设计文档与词库、语法库数据保留所有权利，不适用 MIT；字体是 Noto Sans Mongolian，按 SIL OFL 1.1 授权。详见 [NOTICE.md](NOTICE.md)。
