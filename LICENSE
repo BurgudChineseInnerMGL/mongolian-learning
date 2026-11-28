@@ -19,11 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-上面这条 MIT 只覆盖本仓库的**代码**。以下内容不在 MIT 范围内：
-
-- docs/design/ 下的设计文档 —— 保留所有权利，转载或商用请联系作者
-- 词库、语法库、课程数据 —— 保留所有权利
-- frontend/src/assets/fonts/ 下的字体 —— Noto Sans Mongolian，按 SIL Open Font License 1.1 授权，详见 NOTICE.md
