@@ -112,6 +112,8 @@ cd frontend && pnpm dev             # Vite dev server，/api 代理到 8787
 | [docs/design/课程公开设计.md](docs/design/课程公开设计.md) | 课程与单元组织 |
 | [docs/design/教科书学习设计.md](docs/design/教科书学习设计.md) | 学习流程 |
 | [docs/design/车机模式设计.md](docs/design/车机模式设计.md) | 车机端适配 |
+| [docs/legal/privacy.md](docs/legal/privacy.md) | 隐私政策：收集了什么、存多久、给谁 |
+| [docs/legal/terms.md](docs/legal/terms.md) | 用户协议 |
 
 ---
 
