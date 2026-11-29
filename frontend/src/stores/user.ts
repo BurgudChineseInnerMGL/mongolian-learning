@@ -44,12 +44,13 @@ export const useUserStore = defineStore('user', () => {
   async function register(
     username: string,
     password: string,
-    displayName?: string,
-    security?: authApi.RegisterSecurity | null
+    displayName: string | undefined,
+    security: authApi.RegisterSecurity | null | undefined,
+    consent: authApi.RegisterConsent
   ) {
     loading.value = true
     try {
-      const payload = await authApi.register(username, password, displayName, security)
+      const payload = await authApi.register(username, password, displayName, security, consent)
       apply(payload)
       return { user: user.value, quotaLeft: payload.registerQuotaLeft ?? null }
     } finally {

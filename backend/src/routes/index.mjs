@@ -128,6 +128,7 @@ export const routes = [
 
   // ── 健康检查 / 认证 ────────────────────────────────────────────
   { method: 'GET', pattern: /^\/api\/health$/, handler: auth.health },
+  { method: 'GET', pattern: /^\/api\/legal$/, handler: auth.legal },
   { method: 'POST', pattern: /^\/api\/auth\/register$/, handler: auth.register, body: true },
   { method: 'POST', pattern: /^\/api\/auth\/login$/, handler: auth.login, body: true },
   { method: 'POST', pattern: /^\/api\/auth\/logout$/, handler: auth.logout, auth: true },

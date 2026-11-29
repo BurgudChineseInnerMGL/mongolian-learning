@@ -33,6 +33,8 @@ const error = ref('')
 const busy = ref(false)
 /** 记住密码：把用户名密码存本机（混淆后存，见 utils/rememberedLogin.ts） */
 const remember = ref(false)
+/** 注册时必须勾选同意用户协议与隐私政策；后端也会校验，这里只决定按钮能不能点 */
+const agree = ref(false)
 
 /* ── 密保（注册时可选 / 找回时必填）── */
 const questions = ref<SecurityQuestionMeta[]>([])
@@ -56,7 +58,11 @@ const canSubmit = computed(() => {
     return secAnswer.value.trim().length > 0 && newPassword.value.length >= 6
   }
   const base = username.value.trim().length > 0 && password.value.length > 0
-  if (isRegister.value && secOn.value) return base && secAnswer.value.trim().length > 1
+  if (isRegister.value) {
+    // 没勾同意就不让提交：注册这件事的前提是"已被告知并同意"
+    if (!agree.value) return false
+    if (secOn.value) return base && secAnswer.value.trim().length > 1
+  }
   return base
 })
 
@@ -97,6 +103,7 @@ function switchMode(next: 'login' | 'register' | 'recover') {
   recoverQuestion.value = ''
   newPassword.value = ''
   secAnswer.value = ''
+  agree.value = false
 }
 
 async function submit() {
@@ -128,7 +135,8 @@ async function submit() {
               secQuestionCustom: secQuestionCustom.value.trim(),
               secAnswer: secAnswer.value,
             }
-          : null
+          : null,
+        { terms: true, privacy: true }
       )
     } else {
       await user.login(username.value.trim(), password.value)
@@ -279,6 +287,17 @@ async function fetchQuestion() {
         <p v-if="!isRegister && !isRecover && remember" class="remember-note">
           <T>密码存在这台浏览器里（只是混淆、不是加密）—— 公用电脑上别勾。</T>
         </p>
+
+        <!-- 注册同意：条款页必须真的能点开，勾选才有意义 -->
+        <label v-if="isRegister" class="remember agree-row">
+          <input v-model="agree" type="checkbox" :disabled="busy" />
+          <span class="remember__key">
+            <T flat>我已阅读并同意</T>
+            <RouterLink to="/terms" target="_blank" class="agree-link">《<T flat>用户协议</T>》</RouterLink>
+            <T flat>和</T>
+            <RouterLink to="/privacy" target="_blank" class="agree-link">《<T flat>隐私政策</T>》</RouterLink>
+          </span>
+        </label>
 
         <p v-if="error" class="auth-error">{{ error }}</p>
 
@@ -501,6 +520,25 @@ async function fetchQuestion() {
   height: 1rem;
   accent-color: #58cc02;
   cursor: pointer;
+}
+
+/* 注册同意行：条款名要能点开看，所以用绿色下划线而不是普通文字 */
+.agree-row {
+  align-items: flex-start;
+  gap: 0.4rem;
+  line-height: 1.5;
+}
+.agree-row input {
+  margin-top: 0.15rem;
+  flex: none;
+}
+.agree-link {
+  color: #2f7d32;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.agree-link:hover {
+  color: #1b5e20;
 }
 .remember__key {
   font-size: 0.72rem;

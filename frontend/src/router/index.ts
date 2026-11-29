@@ -9,6 +9,20 @@ const router = createRouter({
     /* 全站功能索引：只读入口地图，不写演示数据 */
     { path: '/demo', name: 'demo', component: () => import('@/views/DemoView.vue') },
     { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
+    /* 法律文本：注册页的同意勾选链到这里，必须匿名可达。
+       正文直接来自 docs/legal/*.md，不做第二份副本。 */
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('@/views/LegalView.vue'),
+      props: { doc: 'privacy' },
+    },
+    {
+      path: '/terms',
+      name: 'terms',
+      component: () => import('@/views/LegalView.vue'),
+      props: { doc: 'terms' },
+    },
     /* 蒙古文界面 = 原站 MainView（同一套组件 / 状态 / 接口 / 弹窗），
        只把 styles/mongol-ui.css 这层模板皮肤套上去（靠 html[data-locale='mn'] 生效）。
        这条路由是给「直接打开 /mn 就是蒙文」用的别名，进来自动把语言切成 mn。 */

@@ -36,6 +36,12 @@ export default defineConfig(({ command }) => ({
     },
   },
   server: {
+    /* 法律文本（privacy/terms 页）的正文直接从仓库的 docs/legal/*.md 里 ?raw 导入。
+       这两个文件在 frontend/ 之外，dev server 默认拒绝 /@fs/ 访问，这里放行 docs 目录。
+       构建时不受影响（rollup 直接读文件）。 */
+    fs: {
+      allow: [fileURLToPath(new URL('.', import.meta.url)), fileURLToPath(new URL('../docs', import.meta.url))],
+    },
     proxy: {
       '/api': {
         // 后端开了 TLS 时用 API_TARGET=https://localhost:8443 指过去

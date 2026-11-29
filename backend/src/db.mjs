@@ -519,6 +519,21 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_audit_action ON audit_logs(action, ts DESC);
   CREATE INDEX IF NOT EXISTS idx_audit_ip     ON audit_logs(ip, ts DESC);
 
+  /* 法律文本的同意记录（P4.x）：谁、什么时候、同意了哪一版。
+     合规上这是「取得同意」的举证材料，不是业务数据 —— 只追加，不更新。
+     一个文档一行：改一次条款、用户重新同意一次，就多一行，历史保留。
+     doc 取值见 lib/legal.mjs 的 LEGAL_DOC_IDS（terms / privacy）。 */
+  CREATE TABLE IF NOT EXISTS consents (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    doc        TEXT    NOT NULL,
+    version    TEXT    NOT NULL,
+    ip         TEXT,
+    client     TEXT,
+    created_at TEXT    NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_consents_user ON consents(user_id, doc, created_at DESC);
+
   /* 审计子系统的内部键值（目前只放清理开关） */
   CREATE TABLE IF NOT EXISTS audit_meta (
     key   TEXT PRIMARY KEY,

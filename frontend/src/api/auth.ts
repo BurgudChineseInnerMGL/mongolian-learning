@@ -17,18 +17,34 @@ export interface RegisterSecurity {
   secAnswer: string
 }
 
+/** 注册时必须逐项同意的文档（后端会校验，少一项返回 400 CONSENT_REQUIRED） */
+export interface RegisterConsent {
+  terms: true
+  privacy: true
+}
+
 /** 注册（用户名 3–20 位字母数字下划线，密码至少 6 位）
- *  同一 IP 每周最多 3 个账号：超了后端会返回 429 REGISTER_IP_LIMIT */
+ *  同一 IP 每周最多 3 个账号：超了后端会返回 429 REGISTER_IP_LIMIT
+ *  consent 是必填参数而不是可选：漏传的后果是后端直接拒，
+ *  放在类型上强制，比在调用处靠自觉可靠。 */
 export function register(
   username: string,
   password: string,
-  displayName?: string,
-  security?: RegisterSecurity | null
+  displayName: string | undefined,
+  security: RegisterSecurity | null | undefined,
+  consent: RegisterConsent
 ) {
   return request<AuthSuccess & { registerQuotaLeft: number | null }>('/auth/register', {
     method: 'POST',
     auth: false,
-    body: JSON.stringify({ username, password, displayName, ...(security ?? {}) }),
+    body: JSON.stringify({ username, password, displayName, ...(security ?? {}), consent }),
+  })
+}
+
+/** 当前生效的法律文本版本（公开接口，注册页用来显示版本号） */
+export function legalInfo() {
+  return request<{ version: string; docs: { id: string; title: string; path: string }[] }>('/legal', {
+    auth: false,
   })
 }
 

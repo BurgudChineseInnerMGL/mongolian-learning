@@ -3,6 +3,7 @@ import { createSession, destroySession, hashPassword, verifyPassword } from '../
 import { db, ensureAdminExists, nowIso, toPublicUser } from '../db.mjs'
 import { clientIp, HttpError, badRequest, conflict } from '../http.mjs'
 import { noteActor, noteDetail } from '../audit.mjs'
+import { assertConsent, LEGAL_DOCS, LEGAL_VERSION } from '../lib/legal.mjs'
 
 const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/
 const MIN_PASSWORD = 6
@@ -93,6 +94,17 @@ function clearLoginFails(ip, username) {
   loginFails.delete(loginThrottleKey(ip, username))
 }
 
+/** GET /api/legal —— 公开：当前生效的法律文本版本与文档清单 */
+export function legal() {
+  return {
+    status: 200,
+    body: {
+      version: LEGAL_VERSION,
+      docs: LEGAL_DOCS.map((d) => ({ ...d, path: `/${d.id}` })),
+    },
+  }
+}
+
 export function health() {
   return { status: 200, body: { ok: true, service: 'mongolian-learning-backend', time: nowIso() } }
 }
@@ -153,6 +165,14 @@ export function register({ body, req }) {
     throw badRequest(`密码至少 ${MIN_PASSWORD} 位`, 'WEAK_PASSWORD')
   }
 
+  /* 必须先同意用户协议与隐私政策。
+     前端那个"不勾就不让点"的按钮只是体验，真正的门在这里 ——
+     直接 POST 接口一样得先同意，否则这条同意记录无从谈起。 */
+  const consent = assertConsent(body.consent)
+  if (!consent.ok) {
+    throw badRequest('注册前需要同意用户协议和隐私政策', 'CONSENT_REQUIRED')
+  }
+
   // 先查额度再查重名：被限流的请求不该顺带泄露"这个用户名已存在"
   const left = registerQuota(ip)
   if (left !== null && left <= 0) {
@@ -185,6 +205,21 @@ export function register({ body, req }) {
 
   // 注册时可选填密保：填了就用，没填之后能在「设置 › 账号安全」补
   if (sec) applySecurity(userId, sec)
+
+  /* 同意记录：一个文档一行，只追加。
+     和 register_ips 不同，这里写失败要吵 —— 它是合规举证材料，
+     静默失败等于"用户同意了但你没记住"，事后说不清。 */
+  const client = String(req?.headers?.['user-agent'] ?? '').slice(0, 300) || null
+  const insertConsent = db.prepare(
+    'INSERT INTO consents (user_id, doc, version, ip, client, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+  )
+  for (const doc of LEGAL_DOCS) {
+    try {
+      insertConsent.run(userId, doc.id, LEGAL_VERSION, ip, client, ts)
+    } catch (err) {
+      console.error('[auth] 写入同意记录失败：', doc.id, err?.message ?? err)
+    }
+  }
 
   // 记一笔来源 IP：本周额度的依据。写失败不该让注册失败（比如表被清过）
   try {

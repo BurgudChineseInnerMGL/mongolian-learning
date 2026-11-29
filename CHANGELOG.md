@@ -4,6 +4,13 @@
 
 ## [未发布]
 
+### 新增
+
+- `/privacy` 与 `/terms` 站内页面，正文直接读 `docs/legal/*.md`（不维护第二份副本）
+- 注册必须勾选同意用户协议与隐私政策，后端 `CONSENT_REQUIRED` 二次校验
+- `consents` 表记录同意：谁、何时、哪一版、来源 IP 与 UA，只追加
+- `GET /api/legal` 返回当前生效版本
+
 ### 安全
 
 - 统一设置安全响应头：CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Opener-Policy`，HTTPS 下附加 HSTS
