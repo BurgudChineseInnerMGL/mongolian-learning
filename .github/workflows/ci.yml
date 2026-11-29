@@ -5,13 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+# 只读权限：CI 只需要读代码，不需要写仓库
+permissions:
+  contents: read
+
 jobs:
   backend:
     name: Backend syntax
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.18'
       - name: Check every module parses
@@ -26,11 +30,11 @@ jobs:
     name: Frontend build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 10
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.18'
           cache: pnpm
