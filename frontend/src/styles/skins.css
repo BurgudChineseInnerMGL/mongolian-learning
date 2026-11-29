@@ -487,13 +487,13 @@ html[data-skin]:not([data-skin='aero']) .set-card__note code {
    而用户在「文字格式」里选了自己的字体时，store 会把这变量内联写到 <html>，
    内联优先于这里的声明 —— 用户选择永远赢，不会被皮肤悄悄改回去。 */
 html[data-skin='win98'] {
-  --font-ui: Tahoma, "MS Sans Serif", "Mongolian Baiti", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-ui: Tahoma, "MS Sans Serif", "Microsoft YaHei", "PingFang SC", "Mongolian Baiti", sans-serif;
 }
 html[data-skin='winxp'] {
-  --font-ui: Tahoma, "Trebuchet MS", "Mongolian Baiti", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-ui: Tahoma, "Trebuchet MS", "Microsoft YaHei", "PingFang SC", "Mongolian Baiti", sans-serif;
 }
 html[data-skin='win11'] {
-  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Mongolian Baiti", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei", "PingFang SC", "Mongolian Baiti", sans-serif;
 }
 /* 蒙文块（含竖排的）用蒙文字体，别被皮肤的拉丁字体抢走。
    字体本身读 --font-mn（「文字格式」里可换），这里只负责"别被皮肤改掉"。 */

@@ -40,7 +40,7 @@ html, body, #app {
 *,
 *::before,
 *::after {
-  font-family: var(--font-ui, "Noto Sans Mongolian", "Mongolian Baiti", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif) !important;
+  font-family: var(--font-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans Mongolian", "Mongolian Baiti", sans-serif) !important;
 }
 
 /* ── 页面背景：彩虹包边纹样 ───────────────────────────────────────
