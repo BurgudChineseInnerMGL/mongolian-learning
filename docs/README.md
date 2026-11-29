@@ -21,6 +21,10 @@
 | `POST /api/auth/register` | 校验 `consent: { terms: true, privacy: true }`，缺一项返回 400 `CONSENT_REQUIRED` |
 | `consents` 表 | 每个文档一行：`user_id / doc / version / ip / client / created_at`，只追加 |
 
+页面的实际长相（[screenshots/privacy.png](screenshots/privacy.png)）：
+
+![隐私政策页](screenshots/privacy.png)
+
 **改条款时必须改 `backend/src/lib/legal.mjs` 的 `LEGAL_VERSION`**，
 否则数据库里记的还是旧版本号，等于谎报用户同意了哪一版。
 

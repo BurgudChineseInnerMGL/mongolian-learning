@@ -47,10 +47,16 @@ function back() {
 
 <style scoped>
 .legal-page {
-  min-height: 100vh;
+  /* 不能用 min-height:100vh —— 外层 App.vue 是 h-screen 的 flex 列，
+     下面还挂着一行页脚。100vh 会把页脚顶出去、叠在正文最后一行上。
+     这里用 100% 占满 main 的剩余高度，滚动交给 .legal-body。 */
+  height: 100%;
+  min-height: 0;
   background: #ffffff;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
 }
 
 /* 顶部条固定，长文档滚到中间也能随时返回 */

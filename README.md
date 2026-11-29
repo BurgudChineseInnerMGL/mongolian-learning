@@ -23,6 +23,35 @@
 
 ---
 
+## 界面
+
+首页的蒙古文是 Canvas 粒子实时绘制的，单词卡是竖排的 —— 这些不是截图滤镜，是排版引擎的真实输出。
+
+| 首页 | 学习面板 |
+|---|---|
+| ![首页](docs/screenshots/home.png) | ![学习面板](docs/screenshots/study.png) |
+
+| 查词（我的词库 + 标准词典两路） | 语法库 |
+|---|---|
+| ![查词](docs/screenshots/dictionary.png) | ![语法库](docs/screenshots/grammar.png) |
+
+页面蒙文校对台：逐条对照前台竖排效果改，改完可导出、可投稿。
+
+![蒙文校对](docs/screenshots/proofread.png)
+
+窄屏自动重排，不是把桌面版等比缩小：
+
+| 手机端 |
+|---|
+| ![手机端](docs/screenshots/mobile.png) |
+
+还有一张 [全站功能索引](docs/screenshots/tour.png)，30 个入口的实时地图。
+
+> 截图是照着一个演示账号跑的，数据是示例数据。生成方式：无头 Edge + CDP 截图，
+> 脚本不进仓库（它依赖本地数据库和浏览器路径）。
+
+---
+
 ## 目录结构
 
 ```
